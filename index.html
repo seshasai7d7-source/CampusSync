@@ -54,10 +54,19 @@ nav .primary{font-size:13px;padding:10px}strong{font-size:18px}
 .stats small{font-size:12px}h1{font-size:29px;margin-bottom:12px}
 section{padding:17px}.line{gap:7px;flex-wrap:wrap}.task{font-size:14px;min-width:120px}.task small{font-size:12px}em{font-size:10px;padding:4px 6px}#demo{padding:7px}
 }
+
+#drop{display:block;text-align:center;padding:22px 12px;border:2px dashed #bdb1f3;border-radius:14px;background:#f6f4ff;color:#5440bf;cursor:pointer}
+#drop.over,#drop:focus-within{background:#e6e0ff;border-color:#6146d2}
+#drop small{display:block;margin-top:6px}
+#upload{position:absolute;width:1px;height:1px;opacity:0}
+#info{display:block;overflow-wrap:anywhere}
+#source{height:150px;font:15px/1.45 system-ui}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:410px){nav .primary{font-size:12px;padding:9px 6px}}
 </style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
 <div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button id=demo onclick="toggle()">Exit demo</button></div>
-<button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Add notice</button></nav></header>
+<button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Smart Inbox</button></nav></header>
 <main><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
 <div class=stats><div><b id=count></b><small>Open tasks</small></div><div><b id=summary></b><small>Completed</small></div><div><b id=average></b><small>Attendance</small></div></div>
 <svg aria-hidden="true" viewBox="0 0 560 210" preserveAspectRatio="xMaxYMax meet">
@@ -96,4 +105,4 @@ section{padding:17px}.line{gap:7px;flex-wrap:wrap}.task{font-size:14px;min-width
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
-<script src=core.js></script><script src=app.js></script>
+<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=app.js></script>

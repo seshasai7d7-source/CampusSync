@@ -9,3 +9,4 @@ Review — Multiple recognized dates require manual selection. First matching ti
 Ship — Local offline release only.
 Automate — GitHub Actions workflow added. Hosted execution pending publication.
 Dashboard redesign — Codex, effort unavailable. Added responsive navigation, offline SVG and attendance weighted by classes held. Checked Chrome desktop and 390px frame screenshots. Three core tests passed. UI interactions not regression tested.
+Smart Inbox — Codex, effort unavailable. Chose PDF.js and English Tesseract for private offline intake. Fixed OCR language initialization after a browser failure. Five unit tests passed. Chrome offline upload checks on index.html and the single-file release verified category, date and time for a synthetic PNG, text PDF and scanned PDF. Real student notices, drag/drop and clipboard remain unverified.

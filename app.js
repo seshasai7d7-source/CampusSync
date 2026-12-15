@@ -37,12 +37,13 @@ function details(i){
 }
 function notice(i){
  const old=data.tasks[i]
- modal('Add or revise a notice','<label>Original announcement<textarea required id=source placeholder="Database lab report due 18 December 2026 at 5 PM"></textarea></label><button class=primary>Review deadline</button>',()=>{
+ modal('Smart Inbox','<p>Import one announcement. Files stay on this device.</p><label id=drop><input type=file id=upload accept="image/png,image/jpeg,image/webp,application/pdf"><b>Choose a file or drop it here</b><small>Screenshot or PDF · 12 MB · 10 pages</small></label><small id=info role=status>English OCR · Only confirmed text is saved.</small><label>Announcement<textarea required id=source placeholder="Paste a screenshot or type your notice here…"></textarea></label><button class=primary id=review>Review deadline →</button>',()=>{
  let source=$('source').value.trim()
  if(!source)return
- let {date,time}=extract(source),title=old?.title||source.split(/ due | deadline | by |\n/i)[0].slice(0,80)
+ let {date,time,title,type}=suggest(source)
+ title=old?.title||title
  let match=i??data.tasks.findIndex(t=>t.title.toLowerCase()===title.toLowerCase())
- modal('Check against the source','<article>'+esc(source)+'</article><small>Verify the date and time. Missing years default to this year. Enter unclear dates manually.</small><label>Save as<select id=target><option value="-1">New task</option>'+data.tasks.map((t,j)=>'<option value="'+j+'" '+(match===j?'selected':'')+'>Replace '+esc(t.title)+' · '+t.date+' '+t.time+'</option>').join('')+'</select></label><label>Task<input required id=title value="'+esc(title)+'"></label><label>Category<select id=type>'+['Assignment','Exam','Project','Admin'].map(x=>'<option '+(old?.type===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class=line><label>Date<input required type=date id=date value="'+date+'"></label><label>Time (optional)<input type=time id=time value="'+time+'"></label></div><button class=primary>Confirm deadline</button>',()=>{
+ modal('Check against the source','<article>'+esc(source)+'</article><small>'+(date?'Verify the date and time.':'No single clear date. Choose one manually.')+' Missing years default to this year. Enter unclear dates manually.</small><label>Save as<select id=target><option value="-1">New task</option>'+data.tasks.map((t,j)=>'<option value="'+j+'" '+(match===j?'selected':'')+'>Replace '+esc(t.title)+' · '+t.date+' '+t.time+'</option>').join('')+'</select></label><label>Task<input required id=title value="'+esc(title)+'"></label><label>Category<select id=type>'+['Assignment','Exam','Project','Admin'].map(x=>'<option '+((old?.type||type)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class=line><label>Date<input required type=date id=date value="'+date+'"></label><label>Time (optional)<input type=time id=time value="'+time+'"></label></div><button class=primary>Confirm deadline</button>',()=>{
  let j=+$('target').value,item={source}
  for(let k of ['title','date','time','type'])item[k]=$(k).value.trim()
  if(j>=0&&!confirm('Replace '+data.tasks[j].date+' with '+item.date+' and reopen this task?'))return
@@ -50,6 +51,7 @@ function notice(i){
  $('filter').selectedIndex=0;save()
  })
  })
+ inbox()
 }
 function course(i){
  let [name,a,b]=data.classes[i]||['',0,0]
