@@ -3,3 +3,8 @@ Understand — Student selected missed notices and academic workload including a
 Plan — Test whether pasting a notice and confirming a date reduces manual entry. Success means a revised deadline leaves one task with both sources.
 Design — Local browser storage and deterministic parsing allow private, offline trials without accounts. Ambiguous dates need human review.
 Model — Codex (GPT-6 based), effort setting unavailable. These are working stage names pending workshop guidance.
+Build — Implemented pasted notices, editable review, manual or exact-title replacement, history, task filters and course totals.
+Test — node --check app.js succeeded and node --test passed 3 tests on Node 26.13. Browser verification pending.
+Review — Multiple recognized dates require manual selection. First matching time may be wrong. Review all suggestions. No independent review yet.
+Ship — Local offline release only.
+Automate — GitHub Actions workflow added. Hosted execution pending publication.
