@@ -2,13 +2,98 @@
 <meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>CampusSync · Student planner</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#202439;font:15px system-ui}header{background:white;border-bottom:1px solid #e4e5ee}main,nav{max-width:1140px;margin:auto;padding:0 5%}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:76px}strong{font-size:21px;letter-spacing:-1px}i{display:inline-block;background:#5947db;color:white;padding:5px 10px;border-radius:11px;margin-right:9px;font-style:normal}button,select,input,textarea{font:inherit;border:1px solid #dde0eb;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:#5947db;color:#5947db}.primary,.primary:hover{background:#5947db;color:white;padding:12px 17px}h1{font-size:34px;letter-spacing:-1.4px;margin:5px 0}h2{font-size:19px;margin:0}small,p{color:#676c80;font-size:14px}main>.line{margin:36px 0 23px}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:22px}section,dialog{background:white;border:1px solid #e4e6ee;border-radius:18px;padding:23px;box-shadow:0 3px 9px #25326605}aside section{margin-bottom:20px}.hero{background:#282452;color:white;position:relative;overflow:hidden}.hero:after{content:'';position:absolute;right:-50px;top:-55px;width:155px;height:155px;border:24px solid #9081ff;border-radius:50%;box-shadow:0 0 0 18px #6755ce,0 0 0 36px #493e92;opacity:.6}.hero small{color:#d3cffd}.hero h1{margin:12px 0}.row{border-top:1px solid #eeeef5;margin-top:18px;padding-top:18px}.task{flex:1;text-align:left;border:none;padding:0;overflow-wrap:anywhere;font-size:16px}.task small{display:block;font-weight:400;margin-top:6px}.done{text-decoration:line-through;color:#777}input[type=checkbox]{width:19px;height:19px;accent-color:#5947db;cursor:pointer}em{font:600 12px system-ui;background:#eeeaff;color:#5845be;padding:5px 9px;border-radius:7px}.hot{color:#b04822;background:#fff0e5}progress{width:100%;height:10px;accent-color:#129c88}dialog{width:min(470px,95vw);color:inherit}dialog::backdrop{background:#16143566}label{display:block;margin:14px 0;font-size:14px}label>*{display:block;width:100%;margin-top:5px}textarea{height:100px}article{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7fb;padding:12px;margin:12px 0}footer{margin:20px 0;color:#676c80}#demo{font-size:12px} @media(max-width:760px){.grid{display:block}section{margin-bottom:16px;padding:16px}h1{font-size:26px}.line{flex-wrap:wrap}.task{min-width:135px}strong{font-size:18px}nav{gap:4px}}
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#202439;font:15px system-ui}header{background:white;border-bottom:1px solid #e4e5ee}strong{font-size:21px;letter-spacing:-1px}i{display:inline-block;background:#5947db;color:white;padding:5px 10px;border-radius:11px;margin-right:9px;font-style:normal}button,select,input,textarea{font:inherit;border:1px solid #dde0eb;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:#5947db;color:#5947db}.primary,.primary:hover{background:#5947db;color:white;padding:12px 17px}h1{font-size:34px;letter-spacing:-1.4px;margin:5px 0}h2{font-size:19px;margin:0}small,p{color:#676c80;font-size:14px}section,dialog{background:white;border:1px solid #e4e6ee;border-radius:18px;padding:23px;box-shadow:0 3px 9px #25326605}aside section{margin-bottom:20px}.task{flex:1;text-align:left;border:none;padding:0;overflow-wrap:anywhere;font-size:16px}.task small{display:block;font-weight:400;margin-top:6px}.done{text-decoration:line-through;color:#777}input[type=checkbox]{width:19px;height:19px;accent-color:#5947db;cursor:pointer}em{font:600 12px system-ui;background:#eeeaff;color:#5845be;padding:5px 9px;border-radius:7px}.hot{color:#b04822;background:#fff0e5}progress{width:100%;height:10px;accent-color:#129c88}dialog{width:min(470px,95vw);color:inherit}dialog::backdrop{background:#16143566}label{display:block;margin:14px 0;font-size:14px}label>*{display:block;width:100%;margin-top:5px}textarea{height:100px}article{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7fb;padding:12px;margin:12px 0}footer{margin:20px 0;color:#676c80}#demo{font-size:12px} 
+main,nav{width:min(1120px,92%);margin:auto}
+nav,.line,.stats,.brand,.links{display:flex;align-items:center;gap:14px}
+nav,.line{justify-content:space-between}
+nav{height:76px}
+.brand{gap:9px}
+.links button,#demo{background:none;border:none;color:#68687d}
+.links button.active{background:#f0edff;color:#593bc5}
+#demo{border:1px solid #ddddec;font-size:13px}
+button:hover{box-shadow:0 2px 8px #33256919}
+.primary{background:#6243dc;box-shadow:0 4px 9px #5230c329}
+.banner{position:relative;isolation:isolate;background:linear-gradient(115deg,#edeaff,#dbd7ff 60%,#ffdfcc);border-radius:24px;padding:32px 38px;margin:28px auto;overflow:hidden}
+.banner svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}
+#today{color:#554595;font-weight:600}
+h1{font-size:38px;margin:6px 0 22px;color:#26204d}
+.stats{gap:0}
+.stats div{padding:0 25px;border-left:1px solid #cac4ed}
+.stats div:first-child{padding:0 25px 0 0;border:none}
+.stats b{display:block;font-size:24px;color:#30265c}
+.stats small{color:#605a7d;font-size:13px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:22px;align-items:start}
+.grid.single{grid-template-columns:1fr}
+section{padding:25px 27px;box-shadow:0 4px 18px #2b285006}
+h2{letter-spacing:-.65px;font-size:21px}
+select{font-size:14px}
+.row{border-top:1px solid #edecf4;margin-top:19px;padding-top:19px}
+.task{font-weight:600}
+.task small{font-size:13px}
+input[type=checkbox]{flex-shrink:0}
+em{border-radius:20px;padding:5px 11px}
+.Exam{background:#ffe8de;color:#a54422}
+.Project{background:#dff6ee;color:#156550}
+.Admin{background:#e1eeff;color:#2c5993}
+#courses button,aside section>.line button{border:0;color:#6043cd;background:#f2efff;padding:7px 10px}
+#courses button{background:none;font-size:13px;padding:0}
+#courses b{font-weight:600;overflow-wrap:anywhere}
+progress{appearance:none;border:none;height:7px;border-radius:8px;overflow:hidden;margin:11px 0 7px}
+progress::-webkit-progress-bar{background:#efeff6}
+progress::-webkit-progress-value{background:var(--bar,#7155df);border-radius:8px}
+.row:nth-child(2){--bar:#ed9765}
+.row:nth-child(3){--bar:#32ac99}
+footer{text-align:center}
+@media(max-width:980px){.banner svg{right:-115px}.grid{grid-template-columns:1.3fr 1fr}}
+@media(max-width:820px){.grid{display:block}section{margin-bottom:16px}.banner svg{right:-170px}.links{gap:0}}
+@media(max-width:710px){
+nav{height:auto;flex-wrap:wrap;padding:13px 0;gap:10px}.links button,#demo{font-size:12px;padding:7px 4px}.links{order:3;width:100%;justify-content:space-between}
+nav .primary{font-size:13px;padding:10px}strong{font-size:18px}
+.banner{padding:21px 18px 137px;margin:16px auto}.banner svg{height:auto;width:100%;right:0;max-height:135px}
+.stats{justify-content:space-between}.stats div,.stats div:first-child{padding:0;border:0}
+.stats small{font-size:12px}h1{font-size:29px;margin-bottom:12px}
+section{padding:17px}.line{gap:7px;flex-wrap:wrap}.task{font-size:14px;min-width:120px}.task small{font-size:12px}em{font-size:10px;padding:4px 6px}#demo{padding:7px}
+}
 </style>
-<header><nav><strong><i>◒</i>CampusSync</strong><button id=demo onclick="toggle()">Exit demo</button></nav></header>
-<main><div class=line><div><small id=today></small><h1>Academic overview</h1></div><button class=primary onclick="notice()">＋ Add notice</button></div>
+<header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
+<div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button id=demo onclick="toggle()">Exit demo</button></div>
+<button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Add notice</button></nav></header>
+<main><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
+<div class=stats><div><b id=count></b><small>Open tasks</small></div><div><b id=summary></b><small>Completed</small></div><div><b id=average></b><small>Attendance</small></div></div>
+<svg aria-hidden="true" viewBox="0 0 560 210" preserveAspectRatio="xMaxYMax meet">
+<defs>
+<g id="tree"><path fill="#6457a5" d="M0 0Q-30 0 0-85Q30 0 0 0"/><path stroke="#393869" stroke-width="3" d="M0 8V-48"/></g>
+<pattern id="windows" width="24" height="30" patternUnits="userSpaceOnUse"><rect x="6" y="5" width="11" height="19" rx="2" fill="#665697"/><path stroke="#fcdabd" d="M6 12H17"/></pattern>
+</defs>
+<circle cx="405" cy="89" r="68" fill="#fff2cb"/>
+<path fill="#fff" opacity=".65" d="M67 70q14-19 33-12q20-42 53 0q18-6 30 12ZM440 49q12-14 24-9q24-33 45 0q19-4 27 9Z"/>
+<path stroke="#65559a" stroke-width="2" fill="none" d="M186 32q8 0 12 6q3-6 12-6m5 19q6 0 9 5q3-5 9-5m-79 34q6 0 9 5q3-5 9-5"/>
+<path fill="#b6aeea" d="M0 210Q126 102 249 150Q310 170 417 128Q507 82 560 98V210"/>
+<path fill="#9285d1" d="M35 210Q141 135 275 169Q394 180 560 117V210"/>
+<use href="#tree" transform="translate(171 189) scale(.83)"/><use href="#tree" transform="translate(480 188) scale(1.2)"/>
+<path fill="#f8bd9f" d="M194 119H462V194H194Z"/>
+<path fill="url(#windows)" d="M194 123H462V184H194Z"/>
+<path fill="#493e80" d="M181 122L212 99H444L475 122Z"/>
+<path fill="#f9cfac" d="M306 101V57H350V101"/>
+<path fill="#504386" d="M298 59L328 26L358 59Z"/>
+<path stroke="#504386" stroke-width="2" d="M328 28V7"/>
+<path fill="#e58361" d="M329 7l22 5-22 6Z"/>
+<circle cx="328" cy="74" r="12" fill="#fff7dc" stroke="#65559a" stroke-width="2"/>
+<path stroke="#504386" stroke-width="2" fill="none" d="M328 66V74L334 77"/>
+<path fill="#514585" d="M257 118H399V192H257Z"/>
+<path fill="#ffdbb8" stroke="#514585" stroke-width="5" d="M241 122L328 85L415 122Z"/>
+<path fill="#d98e83" d="M270 116L328 93L386 116Z"/>
+<path stroke="#ffdfbd" stroke-width="12" d="M265 126V185M289 126V185M312 126V185M344 126V185M367 126V185M391 126V185"/>
+<path fill="#ffe2c4" d="M251 182H405V189H413V196H243V189H251Z"/>
+<path fill="#6659aa" d="M0 210Q170 175 263 194L204 210M392 194Q500 166 560 158V210H449Z"/>
+<path fill="#f8bc99" d="M264 194H392L450 210H204Z"/>
+<use href="#tree" transform="translate(128 198) scale(1.13)"/><use href="#tree" transform="translate(98 201) scale(.72)"/>
+<use href="#tree" transform="translate(505 193) scale(1.46)"/><use href="#tree" transform="translate(539 195) scale(1.1)"/>
+<path fill="#473d81" d="M29 210Q72 182 110 202Q155 164 185 195Q203 175 232 210M431 210Q457 175 481 193Q505 160 533 184Q544 160 560 172V210"/>
+</svg>
+</div>
 <div class=grid><section><div class=line><h2>Deadlines</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Upcoming</option><option>Completed</option><option>All</option></select></div><div id=list></div></section>
-<aside><section class=hero><small>Open tasks</small><h1 id=count></h1><small id=summary></small></section>
-<section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
+<aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
 <script src=core.js></script><script src=app.js></script>

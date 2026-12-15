@@ -16,10 +16,12 @@ function render(){
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':'Personal planner')+' · Saved only in this browser'
  let open=data.tasks.filter(t=>!t.done)
  $('count').textContent=open.length
- $('summary').textContent=(data.tasks.length-open.length)+' of '+data.tasks.length+' completed'
+ $('summary').textContent=data.tasks.length-open.length
+ const total=data.classes.reduce((n,c)=>n+c[2],0)
+ $('average').textContent=total?Math.round(data.classes.reduce((n,c)=>n+c[1],0)*100/total)+'%':'—'
  $('list').innerHTML=data.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).filter(t=>[!t.done,t.done,true][$('filter').selectedIndex]).map(t=>{
  let d=new Date(t.date+'T'+(t.time||'23:59')),late=!t.done&&d<new Date()
- return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small></button><em class="'+(late?'hot':'')+'">'+t.type+'</em></div>'
+ return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small></button><em class="'+(late?'hot':t.type)+'">'+t.type+'</em></div>'
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
  $('courses').innerHTML=data.classes.map(([name,a,b],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
@@ -57,3 +59,12 @@ function course(i){
  })
 }
 load()
+
+function view(index){
+ document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
+ document.querySelector('.grid').classList.toggle('single',index!==0)
+ document.querySelector('.grid>section').hidden=index===2
+ document.querySelector('aside').hidden=index===1
+ $('heading').textContent=['Academic overview','My deadlines','My attendance'][index]
+}
+view(0)

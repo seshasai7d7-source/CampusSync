@@ -8,3 +8,4 @@ Test — node --check app.js succeeded and node --test passed 3 tests on Node 26
 Review — Multiple recognized dates require manual selection. First matching time may be wrong. Review all suggestions. No independent review yet.
 Ship — Local offline release only.
 Automate — GitHub Actions workflow added. Hosted execution pending publication.
+Dashboard redesign — Codex, effort unavailable. Added responsive navigation, offline SVG and attendance weighted by classes held. Checked Chrome desktop and 390px frame screenshots. Three core tests passed. UI interactions not regression tested.
