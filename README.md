@@ -12,3 +12,16 @@ Open Smart Inbox to choose or drop a PNG, JPEG, WebP or PDF, or paste a screensh
 
 Open index.html in recent Chrome. Readers are bundled for offline use. To rebuild them run npm ci --ignore-scripts then node vendor.cjs. Run node smoke.cjs with Chrome installed for synthetic offline upload checks. See LICENSES.txt for reader licenses.
 
+
+## Announcement intelligence
+Use Smart Inbox and review each candidate individually. Confirm saves only that task. Skip discards one suggestion and closing discards the remaining suggestions. Select Replace to preserve prior versions. Same-title comparisons ignore punctuation and case. Other open tasks on the same day or at the same time are flagged. Check the full notice for dates that are merely contextual.
+
+English patterns extract dates and audience wording. Eligibility is a source hint, not a decision about the student. A local Bernoulli naive Bayes model trained on 21 synthetic examples suggests priority. Dates due within 48 hours or overdue start as High. The editable priority is saved as reviewed. No cloud model or API key is used. Complex layouts, mixed audiences and paraphrased revisions may require manual corrections.
+
+Try pasting the following synthetic notice.
+
+    Eligible: 3rd year CSE students
+    Project proposal due 19 December 2026 at 4 PM
+    Mandatory exam on 20 December 2026 at 10 AM
+
+Run node review.cjs after installing the development dependencies for the offline Chrome review test.

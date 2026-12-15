@@ -17,3 +17,26 @@ test('ambiguous date and competing times stay blank',()=>{
  assert.equal(date,'')
  assert.equal(time,'')
 })
+const {analyze,priority,conflicts}=require('./core')
+test('multiple dates keep their times and audience',()=>{
+ const items=analyze('Eligible: 3rd year CSE students\nProject due 19 December 2026 at 4 PM; Exam on 20 December 2026 at 10 AM')
+ assert.deepEqual(items.map(i=>[i.date,i.time]),[['2026-12-19','16:00'],['2026-12-20','10:00']])
+ assert.ok(items.every(i=>i.audience.includes('CSE')))
+})
+test('extension supersedes old date',()=>{
+ const items=analyze('Registration extended from 18 December 2026 to 21 December 2026')
+ assert.deepEqual(items.map(x=>x.date),['2026-12-21'])
+})
+test('priority handles urgency, defaults and optional activities',()=>{
+ assert.equal(priority('optional workshop',''),'Low')
+ assert.equal(priority('mandatory exam',''),'High')
+ assert.equal(priority('unknown',''),'Normal')
+ assert.equal(priority('optional workshop','2026-12-19','12:00',new Date('2026-12-18T12:00')),'High')
+})
+test('conflict types distinguish duplicates, revisions and overlap',()=>{
+ const task={title:'Exam',date:'2026-12-18',time:'12:00'}
+ assert.deepEqual(conflicts(task,[task,{...task,date:'2026-12-19'},{...task,title:'Lab'},{...task,title:'Test',time:''}]).map(x=>x.reason),['Duplicate','Changed deadline','Same time','Same day'])
+})
+test('trailing eligibility applies to the notice',()=>{
+ assert.equal(analyze('Project due 22 December 2026\nEligibility: CGPA above 7')[0].audience,'Eligibility: CGPA above 7')
+})

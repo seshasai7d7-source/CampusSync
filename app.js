@@ -21,7 +21,7 @@ function render(){
  $('average').textContent=total?Math.round(data.classes.reduce((n,c)=>n+c[1],0)*100/total)+'%':'—'
  $('list').innerHTML=data.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).filter(t=>[!t.done,t.done,true][$('filter').selectedIndex]).map(t=>{
  let d=new Date(t.date+'T'+(t.time||'23:59')),late=!t.done&&d<new Date()
- return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small></button><em class="'+(late?'hot':t.type)+'">'+t.type+'</em></div>'
+ return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(t.priority?esc(t.priority)+' · ':'')+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small></button><em class="'+(late?'hot':t.type)+'">'+t.type+'</em></div>'
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
  $('courses').innerHTML=data.classes.map(([name,a,b],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
@@ -32,24 +32,15 @@ function modal(title,html,fn){
 }
 function details(i){
  let t=data.tasks[i]
- modal('Notice history',[t,...t.history].map(v=>'<article>'+esc(v.title)+' · '+v.date+' '+v.time+'\n'+esc(v.source)+'</article>').join('')+'<button class=primary>Revise task</button> <button type=button id=remove>Delete</button>',()=>notice(i))
+ modal('Notice history',[t,...t.history].map(v=>'<article>'+esc(v.title)+' · '+v.date+' '+v.time+'\n'+esc([v.priority,v.audience,v.source].filter(Boolean).join('\n'))+'</article>').join('')+'<button class=primary>Revise task</button> <button type=button id=remove>Delete</button>',()=>notice(i))
  $('remove').onclick=()=>{if(confirm('Delete task and history?')){data.tasks.splice(i,1);save()}}
 }
 function notice(i){
  const old=data.tasks[i]
- modal('Smart Inbox','<p>Import one announcement. Files stay on this device.</p><label id=drop><input type=file id=upload accept="image/png,image/jpeg,image/webp,application/pdf"><b>Choose a file or drop it here</b><small>Screenshot or PDF · 12 MB · 10 pages</small></label><small id=info role=status>English OCR · Only confirmed text is saved.</small><label>Announcement<textarea required id=source placeholder="Paste a screenshot or type your notice here…"></textarea></label><button class=primary id=review>Review deadline →</button>',()=>{
+ modal('Smart Inbox','<p>Find deadlines in a circular. Files stay on this device.</p><label id=drop><input type=file id=upload accept="image/png,image/jpeg,image/webp,application/pdf"><b>Choose a file or drop it here</b><small>Screenshot or PDF · 12 MB · 10 pages</small></label><small id=info role=status>English OCR · Only confirmed text is saved.</small><label>Announcement<textarea required id=source placeholder="Paste a screenshot or type your notice here…"></textarea></label><button class=primary id=review>Review deadlines →</button>',()=>{
  let source=$('source').value.trim()
  if(!source)return
- let {date,time,title,type}=suggest(source)
- title=old?.title||title
- let match=i??data.tasks.findIndex(t=>t.title.toLowerCase()===title.toLowerCase())
- modal('Check against the source','<article>'+esc(source)+'</article><small>'+(date?'Verify the date and time.':'No single clear date. Choose one manually.')+' Missing years default to this year. Enter unclear dates manually.</small><label>Save as<select id=target><option value="-1">New task</option>'+data.tasks.map((t,j)=>'<option value="'+j+'" '+(match===j?'selected':'')+'>Replace '+esc(t.title)+' · '+t.date+' '+t.time+'</option>').join('')+'</select></label><label>Task<input required id=title value="'+esc(title)+'"></label><label>Category<select id=type>'+['Assignment','Exam','Project','Admin'].map(x=>'<option '+((old?.type||type)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class=line><label>Date<input required type=date id=date value="'+date+'"></label><label>Time (optional)<input type=time id=time value="'+time+'"></label></div><button class=primary>Confirm deadline</button>',()=>{
- let j=+$('target').value,item={source}
- for(let k of ['title','date','time','type'])item[k]=$(k).value.trim()
- if(j>=0&&!confirm('Replace '+data.tasks[j].date+' with '+item.date+' and reopen this task?'))return
- data.tasks[j<0?data.tasks.length:j]=revise(data.tasks[j],item)
- $('filter').selectedIndex=0;save()
- })
+ reviewQueue(source,analyze(source),0,old?i:undefined)
  })
  inbox()
 }
@@ -70,3 +61,47 @@ function view(index){
  $('heading').textContent=['Academic overview','My deadlines','My attendance'][index]
 }
 view(0)
+function reviewQueue(source,items,index,revision){
+ if(index>=items.length){$('box').close();return}
+ const draft=items[index],old=data.tasks[revision]
+ const options=(values,selected)=>values.map(v=>'<option '+(selected===v?'selected':'')+'>'+v+'</option>').join('')
+ const next=()=>reviewQueue(source,items,index+1)
+ modal('Review '+(index+1)+' of '+items.length,`
+  <article>${esc(draft.evidence)}</article>
+  <details><summary>Full announcement</summary><article>${esc(source)}</article></details>
+  <small>Verify each suggestion. Missing years default to this year. Skip unrelated dates.</small>
+  <label>Task<input required id=title value="${esc(old?.title||draft.title)}"></label>
+  <label>Eligibility · source wording<textarea id=audience rows=2 placeholder="Unspecified">${esc(draft.audience)}</textarea></label>
+  <div class=line><label>Category<select id=type>${options(['Assignment','Exam','Project','Admin'],old?.type||draft.type)}</select></label>
+  <label>Priority<select id=priority>${options(['High','Normal','Low'],draft.priority)}</select></label></div>
+  <div class=line><label>Date<input required type=date id=date value="${draft.date}"></label>
+  <label>Time (optional)<input type=time id=time value="${draft.time}"></label></div>
+  <div role=status id=warnings></div>
+  <label>Save as<select id=target><option value="-1">New task</option>${data.tasks.map((t,j)=>'<option value="'+j+'" '+(revision===j?'selected':'')+'>Replace '+esc(t.title)+' · '+t.date+' '+t.time+'</option>').join('')}</select></label>
+  <button class=primary>Confirm deadline</button> <button type=button id=skip>Skip</button>`,()=>{
+   const item=read(),j=Number($('target').value)
+   if(!item.title)return $('title').focus()
+   if(j>=0&&!confirm('Replace '+data.tasks[j].title+' ('+data.tasks[j].date+') and reopen it?'))return
+   if(j<0&&conflicts(item,data.tasks).some(c=>['Duplicate','Changed deadline'].includes(c.reason))&&!confirm('A matching task exists. Keep both?'))return
+   const before=data.tasks.slice()
+   data.tasks[j<0?data.tasks.length:j]=revise(data.tasks[j],item)
+   $('filter').selectedIndex=0
+   try{save()}catch(e){data.tasks=before;alert('Could not save. Check browser storage.');return}
+   next()
+  })
+ function read(){
+  const item={source}
+  for(const key of ['title','date','time','type','priority','audience'])item[key]=$(key).value.trim()
+  return item
+ }
+ function warn(){
+  const item=read()
+  const notices=conflicts(item,data.tasks).map(c=>c.reason+' · '+c.title+' · '+c.date+' '+c.time)
+  for(const c of conflicts(item,items.slice(index+1)))notices.push('Later suggestion · '+c.reason+' · '+c.title+' '+c.date)
+  $('warnings').textContent=notices.join('\n')
+ }
+ $('skip').onclick=next
+ $('box').querySelector('form').oninput=warn
+ $('box').scrollTop=0
+ warn()
+}
