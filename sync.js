@@ -57,7 +57,7 @@ function accounts(){
  
  const pending=account&&JSON.parse(localStorage.getItem('cs:'+account.id)||'null')?.dirty
  const actions=account?'<p>'+esc(account.name)+(pending?' · Unsynced edits':'')+'</p><button type=button id=manual>'+(conflict?'Resolve changes':'Sync now')+'</button> <button type=button id=logout>Sign out</button>':''
- modal('Account & sync',actions+'<p>Account planners are separate from guest and demo data. Signing in stores a copy on this browser for offline use. Use a private device.</p><label>Username<input id=username required pattern="[a-zA-Z0-9_\\-]{3,32}" autocomplete=username></label><label>Password · 12–128 characters<input type=password required minlength=12 maxlength=128 id=password autocomplete=current-password></label><button class=primary>Sign in</button> '+(account?'':'<button value=register>Create account</button>')+'<p role=status id=authError></p>',()=>{})
+ modal('Account & sync',actions+'<p>Account planners are separate from guest and demo data. Confirmed notice text, grades in your profile and attendance sync to the server. Your offline copy remains readable after session expiry. Use a private device and sign out online to clear it. Use fictional data during testing.</p><label>Username<input id=username required pattern="[a-zA-Z0-9_\\-]{3,32}" autocomplete=username></label><label>Password · 12–128 characters<input type=password required minlength=12 maxlength=128 id=password autocomplete=current-password></label><button class=primary>Sign in</button> '+(account?'':'<button value=register>Create account</button>')+'<p role=status id=authError></p>',()=>{})
  if(account){
   $('username').value=account.name
   $('username').readOnly=true
@@ -112,3 +112,4 @@ function startSync(){
  setInterval(syncNow,15000)
  syncNow()
 }
+

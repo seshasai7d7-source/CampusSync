@@ -9,5 +9,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: node vendor.cjs && git diff --exit-code --stat -- readers.js LICENSES.txt
       - run: node --check app.js && node --test
+
 

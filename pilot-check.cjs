@@ -1,0 +1,28 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+ const page=await browser.newPage({offline:true,viewport:{width:390,height:844}})
+ page.on('dialog',d=>d.accept())
+ page.setDefaultTimeout(5000)
+ await page.clock.install({time:new Date('2026-12-21T10:00')})
+ await page.goto(require('node:url').pathToFileURL('index.html').href)
+ await page.click('nav .primary')
+ await page.fill('#source','Eligible: 3rd year CSE students\nDatabase lab report due 12 January 2027 at 5 PM\nOptional workshop on 14 January 2027 at 10 AM')
+ await page.click('#review')
+ assert.equal(await page.inputValue('#date'),'2027-01-12')
+ assert.equal(await page.inputValue('#time'),'17:00')
+ await page.selectOption('#target','-1')
+ await page.click('dialog .primary')
+ await page.click('#skip')
+ await page.click('text=Calendar')
+ await page.click('[aria-label="Next month"]')
+ await page.click('[data-day="2027-01-12"]')
+ assert.match(await page.innerText('#agenda'),/17:00.*Database lab/)
+ await page.click('[data-day="2027-01-14"]')
+ assert.doesNotMatch(await page.innerText('#agenda'),/workshop/i)
+ console.log('Synthetic pilot path passed')
+ }finally{await browser.close()}
+})()
+
