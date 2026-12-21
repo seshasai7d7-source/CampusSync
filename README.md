@@ -47,3 +47,6 @@ After the first online load and service worker installation, reopen the same URL
 The Dockerfile runs one Node process. Set PUBLIC_ORIGIN to the exact HTTPS origin without a trailing slash, put it behind a TLS reverse proxy, expose only the proxy, and mount persistent writable storage at /data for SQLite. Back up the volume. Local defaults store the database outside this repo under Documents/Codex/CampusSync-private. Do not use ephemeral serverless storage. Before opening registration publicly, restrict access to trusted testers and configure proxy rate limits. No production hosting is provisioned here.
 
 Run node --test and node sync-check.cjs (Chrome and Playwright Core required). The latter uses a disposable database and synthetic accounts.
+
+## Vercel target
+The static build copies only the offline app assets into dist. The serverless API uses a private Vercel Blob store connected through BLOB_READ_WRITE_TOKEN. Keep this variable on the server. Each account uses a separate object with conditional writes. Hosting starts with a separate account database and does not import local SQLite or guest data. The local start command continues to use SQLite. Install dependencies with npm ci before running tests. Cloud adapter tests use an in-memory stand-in.

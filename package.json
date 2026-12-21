@@ -1,7 +1,11 @@
 {
-  "scripts": {"start":"node server.cjs","test":"node --test"},
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
+    "@vercel/blob": "^3.0.1",
     "pdfjs-dist": "^5.7.284",
     "playwright-core": "^1.66.0",
     "tesseract.js": "^6.0.1"
