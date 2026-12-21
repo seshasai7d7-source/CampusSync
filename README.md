@@ -59,3 +59,8 @@ Lock protects the offline account planner with a password-derived AES-GCM key ke
 Cloud login, registration and deletion share a 12-attempt fixed minute window per IP using private conditional Blob writes. A shared campus network can hit this limit. The counter stores hashed IPs until the bucket is next updated in another window. This is application-level throttling. The local SQLite server uses its own process limiter.
 
 Run node recovery-check.cjs against an isolated local database to rehearse recovery and deletion with synthetic data.
+
+## CampusSync 2.0 task planner
+New task supports an optional date, time, effort estimate and HTTP(S) source. Choose Academic, Placement, Study, Portfolio or Personal. Older tasks default to Academic. Select a title to edit it or inspect its history. Only scheduled tasks enter reminders and exports. This week runs Monday through Sunday. The overview chart sums open estimates across all areas. Filters affect the task list. Smaller screens use top navigation and an area selector.
+
+Run node tasks-check.cjs to exercise offline scheduling and completion at three viewport widths. See ROADMAP.md for upcoming modules.

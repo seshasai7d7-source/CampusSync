@@ -142,3 +142,15 @@ function relevance(text='',profile={}){
  return result(failed.length?'Outside':'Match',reason)
 }
 if(typeof module!=='undefined')module.exports.relevance=relevance
+function taskArea(task){return task.area||'Academic'}
+function inPeriod(task,period,now=new Date()){
+ if(period==='All dates')return true
+ if(period==='Unscheduled')return !task.date
+ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ if(period==='Today')return task.date===iso(now)
+ const start=new Date(now),end=new Date(now)
+ start.setDate(now.getDate()-(now.getDay()+6)%7)
+ end.setFullYear(start.getFullYear(),start.getMonth(),start.getDate()+6)
+ return !!task.date&&task.date>=iso(start)&&task.date<=iso(end)
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{inPeriod,taskArea})

@@ -78,11 +78,67 @@ button:disabled{opacity:.55;cursor:wait}
 #calendar .line,.links{flex-wrap:wrap}
 @media(max-width:870px){.planner{grid-template-columns:1fr}.links{gap:0}nav .links button{padding:7px 5px;font-size:12px}}
 @media(max-width:410px){nav .links button,#demo{font-size:11px;padding:6px 2px}}
+
+body{background:#f6f7fb}
+nav .links svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .links button{display:flex;align-items:center;gap:10px}
+.toolbar{margin:23px 0 18px}.toolbar strong{flex:1;font-size:18px}.toolbar small{color:#704ce2}
+#account{max-width:43%;overflow-wrap:anywhere}
+.banner{margin:0 0 22px}
+#periods{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+#periods button{border:0;font-size:13px;padding:8px 10px;color:#64667b}
+#periods .picked,.areas .picked{background:#ebe7ff;color:#5737c4}
+.personal{gap:6px}.personal>*{font-size:12px;padding:7px}
+.task{min-width:0;overflow-wrap:anywhere}.task small{line-height:1.45}
+#list .line{flex-wrap:nowrap;gap:9px}
+#list em{font-weight:600}
+#list .Placement{background:#fce6d7;color:#994014}#list .Study{background:#daf4ed;color:#156550}#list .Portfolio{background:#deebff;color:#345e94}
+#list .Personal{background:#ffe6ee;color:#a13a69}
+.editFields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.editFields label{min-width:0}
+@media(min-width:960px){
+body{padding-left:220px}
+header{position:fixed;inset:0 auto 0 0;width:220px;border-right:1px solid #e4e5ee;overflow:auto}
+header nav{width:100%;padding:26px 18px;flex-direction:column;align-items:stretch;justify-content:start;min-height:100%;height:auto;gap:24px}
+.brand{margin:0 4px 16px}
+.links,.areas{display:grid;gap:5px;order:0}
+nav .links button,.areas button{padding:13px 14px;border:none;text-align:left;color:#585c75}
+.areas{border-top:1px solid #ececf5;padding-top:22px}
+.areas small{margin:0 12px 9px;font-size:11px;letter-spacing:1.4px;font-weight:700}
+.areas i{padding:0;width:9px;height:9px;margin-right:13px;background:#8060ee}
+.areas button:nth-of-type(2) i{background:#ec9259}.areas button:nth-of-type(3) i{background:#30b39a}.areas button:nth-of-type(4) i{background:#569aea}.areas button:nth-of-type(5) i{background:#eb7b9a}
+#demo{margin-top:auto}
+main{width:min(1150px,93%)}
+.banner svg{width:56%;height:auto;max-height:100%;right:0}
+}
+@media(max-width:959px){
+nav{height:auto;flex-wrap:wrap;padding:12px 0;gap:8px}
+.areas,.toolbar strong,nav .links svg{display:none}
+.links{order:4;width:100%;justify-content:space-between}
+.toolbar{margin:13px 0}.toolbar button{font-size:13px}
+nav #demo{font-size:11px;padding:6px}
+}
+@media(max-width:1100px){.grid{grid-template-columns:1.4fr 1fr;gap:14px}section{padding:17px}}
+@media(max-width:520px){.brand{font-size:16px;gap:4px}.brand svg{width:27px}nav .primary{font-size:11px;padding:8px 5px}#periods button{padding:7px 5px;font-size:12px}.personal{justify-content:start}.personal>*{font-size:11px;padding:6px 3px}.toolbar #account{max-width:55%}}
+
+.search{display:flex;align-items:center;gap:7px;background:white;padding:0 13px;border-radius:12px;border:1px solid #e4e5ee;margin:0 auto 0 0;color:#74768e;width:min(42%,365px)}
+.search svg{width:18px;height:18px;flex:none;margin:0}.search input{border:0;min-width:0;margin:0;font-size:14px;padding:11px 0}
+.search:focus-within{outline:2px solid #8060ee}.search input:focus{outline:none}
+#allocation{display:flex;gap:20px;align-items:center;margin-top:18px;flex-wrap:wrap}
+#allocation div:last-child{flex:1;min-width:125px}
+#allocation p{display:flex;gap:7px;align-items:center;font-size:13px;margin:7px 0}
+#allocation b{margin-left:auto;color:#282449}
+#allocation i{padding:0;width:9px;height:9px;margin:0}
+.ring{border-radius:50%;width:108px;height:108px;display:grid;place-items:center}
+.ring span{background:white;border-radius:50%;width:84px;height:84px;display:grid;place-content:center;font-weight:700;text-align:center;font-size:19px}
+.ring small{font-weight:400;font-size:12px}
+@media(max-width:650px){.toolbar{flex-wrap:wrap;gap:8px}.search{order:3;width:100%}.search input{padding:8px 0}}
 </style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
-<div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button onclick="view(3)">Calendar</button><button id=demo onclick="toggle()">Exit demo</button></div>
-<button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Smart Inbox</button></nav></header>
-<main><div style="display:flex;justify-content:flex-end;margin-top:12px"><button disabled id=account onclick="accounts()">Sign in</button></div><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
+<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button></div>
+<button class=primary onclick="view(1);resetFilters(true);notice()">＋ Smart Inbox</button>
+<div class=areas><small>WORKSPACES</small><button onclick="showArea(this.textContent)"><i></i>Academic</button><button onclick="showArea(this.textContent)"><i></i>Placement</button><button onclick="showArea(this.textContent)"><i></i>Study</button><button onclick="showArea(this.textContent)"><i></i>Portfolio</button><button onclick="showArea(this.textContent)"><i></i>Personal</button></div>
+<button id=demo onclick="toggle()">Exit demo</button></nav></header>
+<main><div class="line toolbar"><label class=search><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type=search id=query aria-label="Search task titles" placeholder="Search tasks…" oninput="if(this.value)view(1);render()"></label><button disabled id=account onclick="accounts()">Sign in</button><button class=primary id=newTask onclick="editTask()">＋ New task</button></div><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
 <div class=stats><div><b id=count></b><small>Open tasks</small></div><div><b id=summary></b><small>Completed</small></div><div><b id=average></b><small>Attendance</small></div></div>
 <svg aria-hidden="true" viewBox="0 0 560 210" preserveAspectRatio="xMaxYMax meet">
 <defs>
@@ -128,10 +184,9 @@ button:disabled{opacity:.55;cursor:wait}
  <div class=row><button class=primary onclick="settings()">Reminders</button> <button onclick="downloadCalendar()">Export .ics</button></div>
  <p id=plan></p><small>Export copies all open deadlines to a calendar file. Import it into your calendar app for alerts when CampusSync is closed. Changes need a fresh export.</small></div></div>
 </section>
-<div class=grid><section><div class=line><h2>Deadlines</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Upcoming</option><option>Completed</option><option>All</option></select></div><div class="line personal"><button id=profile onclick="editProfile()">Student profile</button><select id=scope aria-label="Filter by eligibility" onchange="render()"><option value="All">All audiences</option><option value="Relevant">For me + review</option><option value="Match">Matches</option><option value="Review">Needs review</option><option value="Outside">Outside profile</option></select></div><small id=coverage></small><div id=list></div></section>
-<aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
+<div class=grid><section><div class=line><h2>My tasks</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Open</option><option>Completed</option><option>All</option></select></div><div id=periods><button onclick="periodFilter(this)">All dates</button><button onclick="periodFilter(this)">Today</button><button onclick="periodFilter(this)">This week</button><button onclick="periodFilter(this)">Unscheduled</button></div>
+<div class="line personal"><select id=area aria-label="Task area" onchange="render()"><option value="">All areas</option><option>Academic</option><option>Placement</option><option>Study</option><option>Portfolio</option><option>Personal</option></select><button id=profile onclick="editProfile()">Student profile</button><select id=scope aria-label="Filter by eligibility" onchange="render()"><option value="All">All audiences</option><option value="Relevant">For me + review</option><option value="Match">Matches</option><option value="Review">Needs review</option><option value="Outside">Outside profile</option></select></div><small id=coverage></small><div id=list></div></section>
+<aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section><section id=workload><h2>Open workload</h2><div id=allocation></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
 <script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=app.js></script><script>startSync()</script>
-
-

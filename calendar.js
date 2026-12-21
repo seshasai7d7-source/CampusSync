@@ -6,7 +6,7 @@ function dueAt(task){
 }
 function scheduled(tasks,opts,at){
  const today=localDay(at)
- const open=tasks.filter(t=>!t.done).sort((a,b)=>dueAt(a)-dueAt(b))
+ const open=tasks.filter(t=>t.date&&!t.done).sort((a,b)=>dueAt(a)-dueAt(b))
  const events=[]
  if(opts.daily&&at>=new Date(today+'T'+opts.daily)){
   const late=open.filter(t=>dueAt(t)<at).length
@@ -25,7 +25,7 @@ function scheduled(tasks,opts,at){
 function calendarFile(tasks,hours,now=new Date()){
  const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z')
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CampusSync//Planner//EN']
- for(const t of tasks.filter(t=>!t.done)){
+ for(const t of tasks.filter(t=>t.date&&!t.done)){
   const title=t.title.replace(/\\/g,'\\\\').replace(/[\r\n]+/g,'\\n').replace(/[,;]/g,'\\$&')
   lines.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@campussync','DTSTAMP:'+stamp(now),'DTSTART:'+stamp(dueAt(t)),'SUMMARY:'+title)
   if(hours)lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:CampusSync deadline','TRIGGER:-PT'+hours+'H','END:VALARM')
