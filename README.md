@@ -30,3 +30,8 @@ Run node review.cjs after installing the development dependencies for the offlin
 Under Deadlines, select Student profile or your current branch and year. Set any combination of branch, academic year, semester and CGPA on a 10-point scale. ME means Mechanical and CE means Civil. Save to see matches and uncertain notices. All audiences shows everything. Clear profile removes these settings from the current workspace. Demo and personal profiles use separate local browser storage.
 
 Matching uses English patterns on the reviewed eligibility text. Unsupported branches, complex alternatives and mixed audiences can be misclassified. Verify the source before acting. Dashboard totals always include all tasks. Run node profile.cjs for the offline mobile browser check.
+
+## Calendar and reminders
+Select Calendar to browse confirmed deadlines across all audiences. Reminders are off by default. Set a lead time and daily summary time independently in each workspace. The open page checks every 30 seconds and on focus. Sleeping tabs may delay delivery. Reopening catches up on the current day's summary and pending reminders. Desktop alerts require browser permission. In-app alerts remain available without it.
+
+Export .ics creates a snapshot of all open tasks with titles and optional alarms. Untimed tasks use 23:59 local time. Imports may duplicate events and alarm support depends on the receiving app. Keep exported files private. Run node calendar-check.cjs for an offline Chrome check.

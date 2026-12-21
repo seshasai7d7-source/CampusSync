@@ -63,9 +63,24 @@ section{padding:17px}.line{gap:7px;flex-wrap:wrap}.task{font-size:14px;min-width
 #source{height:150px;font:15px/1.45 system-ui}
 button:disabled{opacity:.55;cursor:wait}
 @media(max-width:410px){nav .primary{font-size:12px;padding:9px 6px}}
-#warnings:not(:empty){background:#fff1da;color:#824516;padding:12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#audience{height:62px}summary{cursor:pointer;color:#6043cd}dialog article{max-height:150px;overflow:auto}dialog label{margin:8px 0}.personal{margin:16px 0 6px;flex-wrap:wrap}.personal button{background:#f1eeff;color:#563bc3;border:none}.personal select{max-width:100%}.task .Match{color:#097360}.task .Outside{color:#a0411c}#fit{display:block;background:#f1eeff;color:#503796;padding:9px;border-radius:9px}</style>
+#warnings:not(:empty){background:#fff1da;color:#824516;padding:12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#audience{height:62px}summary{cursor:pointer;color:#6043cd}dialog article{max-height:150px;overflow:auto}dialog label{margin:8px 0}.personal{margin:16px 0 6px;flex-wrap:wrap}.personal button{background:#f1eeff;color:#563bc3;border:none}.personal select{max-width:100%}.task .Match{color:#097360}.task .Outside{color:#a0411c}#fit{display:block;background:#f1eeff;color:#503796;padding:9px;border-radius:9px}
+.grid[hidden],#calendar[hidden]{display:none}
+.planner{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;margin-top:24px}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-bottom:12px}
+#days button{padding:7px 0;background:#f7f7fc;border:none;min-width:0}
+#days button.current{box-shadow:inset 0 0 0 2px #6950ce}
+#days button[aria-pressed=true]{background:#543bbc;color:white}
+#days span{display:block;height:12px;color:#da7352;font-size:12px;line-height:12px}
+#days button[aria-pressed=true] span{color:white}
+#agenda button{display:block;width:100%;text-align:left;margin:10px 0;overflow-wrap:anywhere}
+#alerts{background:#ece8ff;border-radius:14px;color:#45328a;padding:15px;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
+#alerts button{float:right}
+#calendar .line,.links{flex-wrap:wrap}
+@media(max-width:870px){.planner{grid-template-columns:1fr}.links{gap:0}nav .links button{padding:7px 5px;font-size:12px}}
+@media(max-width:410px){nav .links button,#demo{font-size:11px;padding:6px 2px}}
+</style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
-<div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button id=demo onclick="toggle()">Exit demo</button></div>
+<div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button onclick="view(3)">Calendar</button><button id=demo onclick="toggle()">Exit demo</button></div>
 <button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Smart Inbox</button></nav></header>
 <main><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
 <div class=stats><div><b id=count></b><small>Open tasks</small></div><div><b id=summary></b><small>Completed</small></div><div><b id=average></b><small>Attendance</small></div></div>
@@ -101,9 +116,21 @@ button:disabled{opacity:.55;cursor:wait}
 <path fill="#473d81" d="M29 210Q72 182 110 202Q155 164 185 195Q203 175 232 210M431 210Q457 175 481 193Q505 160 533 184Q544 160 560 172V210"/>
 </svg>
 </div>
+
+<div id=alerts role=status hidden></div>
+<section hidden id=calendar>
+ <div class=line><h2 id=month></h2><div class=line>
+ <button aria-label="Previous month" onclick="moveMonth(-1)">‹</button>
+ <button onclick="pickDay(localDay(new Date()))">Today</button>
+ <button aria-label="Next month" onclick="moveMonth(1)">›</button></div></div>
+ <div class=planner><div><div id=days></div><small>Dots show open deadlines across all audiences.</small></div>
+ <div><h2 id=chosen></h2><div id=agenda></div>
+ <div class=row><button class=primary onclick="settings()">Reminders</button> <button onclick="downloadCalendar()">Export .ics</button></div>
+ <p id=plan></p><small>Export copies all open deadlines to a calendar file. Import it into your calendar app for alerts when CampusSync is closed. Changes need a fresh export.</small></div></div>
+</section>
 <div class=grid><section><div class=line><h2>Deadlines</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Upcoming</option><option>Completed</option><option>All</option></select></div><div class="line personal"><button id=profile onclick="editProfile()">Student profile</button><select id=scope aria-label="Filter by eligibility" onchange="render()"><option value="All">All audiences</option><option value="Relevant">For me + review</option><option value="Match">Matches</option><option value="Review">Needs review</option><option value="Outside">Outside profile</option></select></div><small id=coverage></small><div id=list></div></section>
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
-<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=app.js></script>
+<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=app.js></script>
 

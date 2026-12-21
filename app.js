@@ -12,6 +12,7 @@ function toggle(){demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'person
 function load(){data=JSON.parse(localStorage[demoMode?'csDemo':'csPersonal']||'null')||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
 function save(){localStorage[demoMode?'csDemo':'csPersonal']=JSON.stringify(data);$('box').close();render()}
 function render(){
+ refreshPlanner()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':'Personal planner')+' · Saved only in this browser'
  let open=data.tasks.filter(t=>!t.done)
@@ -62,10 +63,13 @@ load()
 
 function view(index){
  document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
+ $('calendar').hidden=index!==3
+ document.querySelector('.grid').hidden=index===3
+ if(index===3)drawCalendar()
  document.querySelector('.grid').classList.toggle('single',index!==0)
  document.querySelector('.grid>section').hidden=index===2
  document.querySelector('aside').hidden=index===1
- $('heading').textContent=['Academic overview','My deadlines','My attendance'][index]
+ $('heading').textContent=['Academic overview','My deadlines','My attendance','Academic calendar'][index]
 }
 view(0)
 function reviewQueue(source,items,index,revision){
