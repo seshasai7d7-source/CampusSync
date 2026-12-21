@@ -40,3 +40,23 @@ test('conflict types distinguish duplicates, revisions and overlap',()=>{
 test('trailing eligibility applies to the notice',()=>{
  assert.equal(analyze('Project due 22 December 2026\nEligibility: CGPA above 7')[0].audience,'Eligibility: CGPA above 7')
 })
+const {relevance}=require('./core')
+const student={branch:'CSE',year:'3',semester:'5',cgpa:'7.50'}
+test('combined eligibility and inclusive CGPA boundary',()=>{
+ const rule='CSE or ECE, 3rd year, semester 5, CGPA >= 7.5'
+ assert.equal(relevance(rule,student).status,'Match')
+ for(const [key,v] of Object.entries({branch:'EEE',year:'2',semester:'6',cgpa:'7.49'}))
+  assert.equal(relevance(rule,{...student,[key]:v}).status,'Outside')
+ assert.equal(relevance('CGPA above 7.5',student).status,'Outside')
+})
+test('unknown or incomplete eligibility stays visible',()=>{
+ for(const rule of ['', 'Except CSE','CGPA 8','All branches with no backlogs'])
+  assert.equal(relevance(rule,student).status,'Review')
+ assert.equal(relevance('CSE semester 5',{branch:'CSE'}).status,'Review')
+})
+test('multiple eligibility lines survive extraction',()=>{
+ const [item]=analyze('Eligible: CSE students\nYear 3\nSemester 5\nMinimum CGPA 7.5\nLab due 24 December 2026')
+ assert.equal(relevance(item.audience,student).status,'Match')
+ assert.match(item.audience,/Semester 5/)
+ assert.match(item.audience,/CGPA/)
+})

@@ -58,7 +58,7 @@ function priority(text,date,time,now=new Date()){
 }
 function analyze(source,now=new Date()){
  const parts=source.split(/\n+|;|[.!?]\s+|,?\s+and\s+(?=[^,.\n]*\b(?:due|by|closes|on)\b)/i).map(x=>x.trim()).filter(Boolean)
- const audience=/\b(?:eligible|eligibility|students?|batch|semester|section|cgpa|gpa|backlogs?|[1-6](?:st|nd|rd|th)[ -]year|final[ -]year|cse|ece|eee|btech)\b/i
+ const audience=/\b(?:eligible|eligibility|students?|batch|sem(?:ester)?|year|branch|section|cgpa|gpa|backlogs?|[1-6](?:st|nd|rd|th)[ -]year|final[ -]year|cse|ece|eee|btech)\b/i
  const dates=/\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(?:,?\s+\d{4})?|\d{1,2}[/-]\d{1,2}[/-]\d{4})\b/gi
  const qualifiers=parts.filter(part=>audience.test(part)&&!part.match(dates))
  const globalScope=qualifiers.length===1?qualifiers[0]:''
@@ -66,7 +66,7 @@ function analyze(source,now=new Date()){
  for(const part of parts){
   const hits=[...part.matchAll(dates)]
   if(!hits.length){
-   if(audience.test(part))scope=previous===scope&&scope?scope+' · '+part:part
+   if(audience.test(part))scope=scope&&audience.test(previous)?scope+' · '+part:part
    previous=part
    continue
   }
@@ -81,7 +81,7 @@ function analyze(source,now=new Date()){
    item.date=extract(hit[0],now.getFullYear()).date
    if(hits.length>1&&segments.length!==hits.length)item.time=''
    item.title=item.title.replace(/\s+(?:extended|postponed|rescheduled|moved|changed)\b.*/i,'').replace(/[:–-]\s*$/,'')||'Deadline'
-   items.push({...item,evidence:context,audience:audience.test(segment)?segment:(scope||globalScope),priority:priority(context,item.date,item.time,now)})
+   items.push({...item,evidence:context,audience:[scope||globalScope,audience.test(segment)?segment:''].filter(Boolean).join(' · '),priority:priority(context,item.date,item.time,now)})
   }
   previous=''
  }
@@ -101,3 +101,44 @@ function conflicts(item,tasks){
  })
 }
 if(typeof module!='undefined')Object.assign(module.exports,{analyze,priority,conflicts})
+const branches=['CSE','ECE','EEE','IT','ME','CE','AI','AIML','DS']
+function relevance(text='',profile={}){
+ const s=text.toUpperCase().replace(/COMPUTER SCIENCE(?: AND ENGINEERING)?/g,'CSE')
+  .replace(/INFORMATION TECHNOLOGY/g,'IT').replace(/MECHANICAL(?: ENGINEERING)?|MECH\b/g,'ME')
+  .replace(/CIVIL(?: ENGINEERING)?/g,'CE').replace(/ELECTRONICS AND COMMUNICATION(?: ENGINEERING)?/g,'ECE')
+  .replace(/\b(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH)\b/g,w=>String(1+'FIRST SECOND THIRD FOURTH FIFTH SIXTH'.split(' ').indexOf(w)))
+ const result=(status,reason)=>({status,reason})
+ if(!s.trim())return result('Review','No eligibility stated')
+ if(/\b(EXCEPT|EXCLUDING|NOT|BACKLOGS?|FINAL YEAR|SECTION|BATCH|BETWEEN|ONLY IF)\b|\d\s*[-–]\s*\d|(?:YEAR|SEMESTER)\s+\d+\s+OR\s+(?:SEM|CGPA)/.test(s))
+  return result('Review','Check additional or alternative conditions')
+ const checks=[]
+ function check(field,allowed,label){
+  if(allowed.length)checks.push({field,label:label+' '+allowed.join('/'),pass:allowed.includes(String(profile[field]))})
+ }
+ const codes=[...new Set(s.match(/\b(?:CSE|ECE|EEE|IT|ME|CE|AI|AIML|DS)\b/g)||[])]
+ check('branch',codes,'Branch')
+ for(const [field,word,label] of [['year','YEARS?','Year'],['semester','SEM(?:ESTER)?S?','Semester']]){
+  const list='\\d{1,2}(?:ST|ND|RD|TH)?(?:\\s*(?:,|/|&|AND|OR)\\s*\\d{1,2}(?:ST|ND|RD|TH)?)*'
+  const hits=s.match(new RegExp('\\b(?:'+list+'[ -]+'+word+'|'+word+'\\s*[:=-]?\\s*'+list+')\\b','g'))||[]
+  check(field,hits.flatMap(h=>h.match(/\d+/g)),label)
+ }
+ const g=s.match(/(MINIMUM|MIN\.?|AT LEAST|MAXIMUM)?\s*CGPA\s*(?:OF\s*)?[:=]?\s*(>=|<=|≥|≤|>|<|ABOVE|BELOW|AT LEAST|MINIMUM|MORE THAN|LESS THAN)?\s*(\d+(?:\.\d+)?)(\+|\s+(?:AND|OR) ABOVE)?/)
+ if(g){
+  const op=g[2]||g[1]||(g[4]?'>=':'')
+  const n=Number(g[3]),v=Number(profile.cgpa)
+  if(!op||n>10)return result('Review','Check CGPA requirement')
+  const sign=['BELOW','LESS THAN','<'].includes(op)?'<':['≤','<=','MAXIMUM'].includes(op)?'<=':['ABOVE','MORE THAN','>'].includes(op)?'>':'>='
+  checks.push({field:'cgpa',label:'CGPA '+sign+' '+n,pass:sign==='<'?v<n:sign==='<='?v<=n:sign==='>'?v>n:v>=n})
+ }
+ if((/\bOR\b/.test(s.replace(/OR ABOVE/g,'').replace(/\b(CSE|ECE|EEE|IT|ME|CE|AI|AIML|DS) OR (CSE|ECE|EEE|IT|ME|CE|AI|AIML|DS)\b/g,''))&&checks.length>1)||
+    (/\b(?:CGPA|GPA)\b/.test(s)&&!g)||(/\bSEM(?:ESTER)?S?\b/.test(s)&&!checks.some(c=>c.field==='semester'))||
+    (/\bYEARS?\b/.test(s)&&!checks.some(c=>c.field==='year')))
+  return result('Review','Check mixed or unclear requirements')
+ if(!checks.length)return /^ALL STUDENTS$/i.test(text.trim())?result('Match','All students'):result('Review','Check audience wording')
+ const reason=checks.map(c=>c.label).join(' · ')
+ const missing=checks.filter(c=>!String(profile[c.field]??'').trim())
+ if(missing.length)return result('Review',reason+' · Profile incomplete')
+ const failed=checks.filter(c=>!c.pass)
+ return result(failed.length?'Outside':'Match',reason)
+}
+if(typeof module!=='undefined')module.exports.relevance=relevance

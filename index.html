@@ -63,7 +63,7 @@ section{padding:17px}.line{gap:7px;flex-wrap:wrap}.task{font-size:14px;min-width
 #source{height:150px;font:15px/1.45 system-ui}
 button:disabled{opacity:.55;cursor:wait}
 @media(max-width:410px){nav .primary{font-size:12px;padding:9px 6px}}
-#warnings:not(:empty){background:#fff1da;color:#824516;padding:12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#audience{height:62px}summary{cursor:pointer;color:#6043cd}dialog article{max-height:150px;overflow:auto}dialog label{margin:8px 0}</style>
+#warnings:not(:empty){background:#fff1da;color:#824516;padding:12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#audience{height:62px}summary{cursor:pointer;color:#6043cd}dialog article{max-height:150px;overflow:auto}dialog label{margin:8px 0}.personal{margin:16px 0 6px;flex-wrap:wrap}.personal button{background:#f1eeff;color:#563bc3;border:none}.personal select{max-width:100%}.task .Match{color:#097360}.task .Outside{color:#a0411c}#fit{display:block;background:#f1eeff;color:#503796;padding:9px;border-radius:9px}</style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
 <div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button id=demo onclick="toggle()">Exit demo</button></div>
 <button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Smart Inbox</button></nav></header>
@@ -101,7 +101,7 @@ button:disabled{opacity:.55;cursor:wait}
 <path fill="#473d81" d="M29 210Q72 182 110 202Q155 164 185 195Q203 175 232 210M431 210Q457 175 481 193Q505 160 533 184Q544 160 560 172V210"/>
 </svg>
 </div>
-<div class=grid><section><div class=line><h2>Deadlines</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Upcoming</option><option>Completed</option><option>All</option></select></div><div id=list></div></section>
+<div class=grid><section><div class=line><h2>Deadlines</h2><select id=filter onchange="render()" aria-label="Filter deadlines"><option>Upcoming</option><option>Completed</option><option>All</option></select></div><div class="line personal"><button id=profile onclick="editProfile()">Student profile</button><select id=scope aria-label="Filter by eligibility" onchange="render()"><option value="All">All audiences</option><option value="Relevant">For me + review</option><option value="Match">Matches</option><option value="Review">Needs review</option><option value="Outside">Outside profile</option></select></div><small id=coverage></small><div id=list></div></section>
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>

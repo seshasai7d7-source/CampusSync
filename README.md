@@ -25,3 +25,8 @@ Try pasting the following synthetic notice.
     Mandatory exam on 20 December 2026 at 10 AM
 
 Run node review.cjs after installing the development dependencies for the offline Chrome review test.
+
+## Student profile
+Under Deadlines, select Student profile or your current branch and year. Set any combination of branch, academic year, semester and CGPA on a 10-point scale. ME means Mechanical and CE means Civil. Save to see matches and uncertain notices. All audiences shows everything. Clear profile removes these settings from the current workspace. Demo and personal profiles use separate local browser storage.
+
+Matching uses English patterns on the reviewed eligibility text. Unsupported branches, complex alternatives and mixed audiences can be misclassified. Verify the source before acting. Dashboard totals always include all tasks. Run node profile.cjs for the offline mobile browser check.

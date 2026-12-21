@@ -9,7 +9,7 @@ function sample(){
 }
 let demoMode=localStorage.csMode!=='personal',data
 function toggle(){demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
-function load(){data=JSON.parse(localStorage[demoMode?'csDemo':'csPersonal']||'null')||(demoMode?sample():{tasks:[],classes:[]});render()}
+function load(){data=JSON.parse(localStorage[demoMode?'csDemo':'csPersonal']||'null')||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
 function save(){localStorage[demoMode?'csDemo':'csPersonal']=JSON.stringify(data);$('box').close();render()}
 function render(){
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
@@ -19,9 +19,16 @@ function render(){
  $('summary').textContent=data.tasks.length-open.length
  const total=data.classes.reduce((n,c)=>n+c[2],0)
  $('average').textContent=total?Math.round(data.classes.reduce((n,c)=>n+c[1],0)*100/total)+'%':'—'
- $('list').innerHTML=data.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).filter(t=>[!t.done,t.done,true][$('filter').selectedIndex]).map(t=>{
+ const profile=data.profile||{}
+ $('profile').textContent=[profile.branch,profile.year&&'Year '+profile.year,profile.semester&&'Sem '+profile.semester].filter(Boolean).join(' · ')||'Student profile'
+ const scope=$('scope').value
+ const candidates=data.tasks.map((t,i)=>({...t,i,fit:relevance(t.audience,profile)})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).filter(t=>[!t.done,t.done,true][$('filter').selectedIndex])
+ const visible=candidates.filter(t=>scope==='All'||scope===t.fit.status||(scope==='Relevant'&&t.fit.status!=='Outside'))
+ $('profile').setAttribute('aria-label','Edit student profile')
+ $('coverage').textContent=visible.length+' of '+candidates.length+' shown · Overview totals include all tasks'
+ $('list').innerHTML=visible.map(t=>{
  let d=new Date(t.date+'T'+(t.time||'23:59')),late=!t.done&&d<new Date()
- return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(t.priority?esc(t.priority)+' · ':'')+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small></button><em class="'+(late?'hot':t.type)+'">'+t.type+'</em></div>'
+ return '<div class="line row"><input type=checkbox aria-label="Completed" '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+(t.priority?esc(t.priority)+' · ':'')+(late?'Overdue · ':'')+fmt(d)+' '+t.time+(t.history.length?' · Revised':'')+'</small><small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small></button><em class="'+(late?'hot':t.type)+'">'+t.type+'</em></div>'
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
  $('courses').innerHTML=data.classes.map(([name,a,b],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
@@ -71,7 +78,7 @@ function reviewQueue(source,items,index,revision){
   <details><summary>Full announcement</summary><article>${esc(source)}</article></details>
   <small>Verify each suggestion. Missing years default to this year. Skip unrelated dates.</small>
   <label>Task<input required id=title value="${esc(old?.title||draft.title)}"></label>
-  <label>Eligibility · source wording<textarea id=audience rows=2 placeholder="Unspecified">${esc(draft.audience)}</textarea></label>
+  <label>Eligibility · source wording<textarea id=audience rows=2 placeholder="Unspecified">${esc(draft.audience)}</textarea></label><small id=fit></small>
   <div class=line><label>Category<select id=type>${options(['Assignment','Exam','Project','Admin'],old?.type||draft.type)}</select></label>
   <label>Priority<select id=priority>${options(['High','Normal','Low'],draft.priority)}</select></label></div>
   <div class=line><label>Date<input required type=date id=date value="${draft.date}"></label>
@@ -96,6 +103,8 @@ function reviewQueue(source,items,index,revision){
  }
  function warn(){
   const item=read()
+  const fit=relevance(item.audience,data.profile)
+  $('fit').textContent=fit.status+' · '+fit.reason
   const notices=conflicts(item,data.tasks).map(c=>c.reason+' · '+c.title+' · '+c.date+' '+c.time)
   for(const c of conflicts(item,items.slice(index+1)))notices.push('Later suggestion · '+c.reason+' · '+c.title+' '+c.date)
   $('warnings').textContent=notices.join('\n')
@@ -104,4 +113,18 @@ function reviewQueue(source,items,index,revision){
  $('box').querySelector('form').oninput=warn
  $('box').scrollTop=0
  warn()
+}
+function editProfile(){
+ const p=data.profile||{}
+ const choices=(key,values)=>'<select id="p'+key+'"><option value="">Unspecified</option>'+values.map(x=>'<option '+(String(x)===p[key]?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+ modal('Student profile','<p>Optional · Stored in this browser for the '+(demoMode?'demo':'personal')+' workspace. Matches are suggestions. Check the original notice.</p>'+
+ '<label>Branch'+choices('branch',branches)+'</label>'+
+ '<div class=line><label>Year'+choices('year',[1,2,3,4,5,6])+'</label><label>Semester'+choices('semester',Array.from({length:12},(_,i)=>i+1))+'</label></div>'+
+ '<label>CGPA out of 10<input type=number step=0.01 min=0 max=10 id=pcgpa value="'+esc(p.cgpa||'')+'"></label>'+
+ '<button class=primary>Save profile</button> <button type=button id=clearProfile>Clear profile</button>',()=>{
+ data.profile=Object.fromEntries(['branch','year','semester','cgpa'].map(k=>[k,$('p'+k).value]))
+ $('scope').value='Relevant'
+ save()
+ })
+ $('clearProfile').onclick=()=>{delete data.profile;$('scope').value='All';save()}
 }
