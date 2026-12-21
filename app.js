@@ -9,12 +9,12 @@ function sample(){
 }
 let demoMode=localStorage.csMode!=='personal',data
 function toggle(){demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
-function load(){data=JSON.parse(localStorage[demoMode?'csDemo':'csPersonal']||'null')||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
-function save(){localStorage[demoMode?'csDemo':'csPersonal']=JSON.stringify(data);$('box').close();render()}
+function load(){data=localPlanner()||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
+function save(){persist();$('box').close();render()}
 function render(){
  refreshPlanner()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
- $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':'Personal planner')+' · Saved only in this browser'
+ $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':account?'Account planner':'Personal planner')+(!demoMode&&account?' · Offline copy on this device':' · Saved only in this browser')
  let open=data.tasks.filter(t=>!t.done)
  $('count').textContent=open.length
  $('summary').textContent=data.tasks.length-open.length

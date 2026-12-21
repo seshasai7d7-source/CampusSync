@@ -1,4 +1,5 @@
 {
+  "scripts": {"start":"node server.cjs","test":"node --test"},
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
     "pdfjs-dist": "^5.7.284",

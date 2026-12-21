@@ -35,3 +35,15 @@ Matching uses English patterns on the reviewed eligibility text. Unsupported bra
 Select Calendar to browse confirmed deadlines across all audiences. Reminders are off by default. Set a lead time and daily summary time independently in each workspace. The open page checks every 30 seconds and on focus. Sleeping tabs may delay delivery. Reopening catches up on the current day's summary and pending reminders. Desktop alerts require browser permission. In-app alerts remain available without it.
 
 Export .ics creates a snapshot of all open tasks with titles and optional alarms. Untimed tasks use 23:59 local time. Imports may duplicate events and alarm support depends on the receiving app. Keep exported files private. Run node calendar-check.cjs for an offline Chrome check.
+
+## Accounts and offline sync
+Use Node 24 or later and run `npm start`. Open http://127.0.0.1:8090/ and choose Sign in, then Create account. Usernames accept letters, digits, underscores and hyphens (3–32). Use a unique password of 12–128 characters. There is no password reset flow. The file version and static servers support guest mode only. Different ports, file URLs, demo and accounts have separate storage. Guest data does not migrate automatically.
+
+Sign in on another browser using the same server. Confirmed tasks, source text and revisions, attendance, profile and reminder settings travel together. Original uploads stay local. The server stores readable planner data. Use synthetic data for testing. Only use trusted devices. A signed-in offline copy stays accessible on the device even after server session expiry until you sign out online. Reauthenticate after seven days. Wait for Synced before switching devices. Sign-out requires connectivity and a clean sync.
+
+After the first online load and service worker installation, reopen the same URL offline. Changes queue locally and retry on reconnect or every 15 seconds with the account planner open. Keep one editing tab per device. If two devices change the planner, click the account button and Resolve changes. Choosing a version replaces the other whole workspace. There is no automatic record merge. Requests over 2 MB cannot sync.
+
+### Hosting
+The Dockerfile runs one Node process. Set PUBLIC_ORIGIN to the exact HTTPS origin without a trailing slash, put it behind a TLS reverse proxy, expose only the proxy, and mount persistent writable storage at /data for SQLite. Back up the volume. Local defaults store the database outside this repo under Documents/Codex/CampusSync-private. Do not use ephemeral serverless storage. Before opening registration publicly, restrict access to trusted testers and configure proxy rate limits. No production hosting is provisioned here.
+
+Run node --test and node sync-check.cjs (Chrome and Playwright Core required). The latter uses a disposable database and synthetic accounts.

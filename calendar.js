@@ -95,10 +95,10 @@ function refreshPlanner(){
  if(!$('calendar').hidden)drawCalendar()
  const now=new Date(),day=localDay(now)
  $('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
- const key=demoMode?'csDemoAlerts':'csPersonalAlerts'
+ const key=workspace()+'Alerts'
  const state=JSON.parse(localStorage.getItem(key)||'{}')
  const opts=data.reminders||{}
- const saved=JSON.parse(localStorage.getItem(demoMode?'csDemo':'csPersonal')||'null')||data
+ const saved=localPlanner()||data
  const events=scheduled(saved.tasks,saved.reminders||{},now)
  const active=events.map(e=>e.key==='digest'?day+'-digest':e.key)
  const fresh=active.filter(id=>!state.sent?.includes(id))
@@ -127,6 +127,6 @@ if(typeof window!=='undefined'){
  setInterval(refreshPlanner,30000)
  window.addEventListener('focus',refreshPlanner)
  window.addEventListener('storage',event=>{
-  if(event.key===(demoMode?'csDemoAlerts':'csPersonalAlerts'))refreshPlanner()
+  if(event.key===(workspace()+'Alerts'))refreshPlanner()
  })
 }
