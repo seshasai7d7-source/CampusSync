@@ -39,7 +39,7 @@ Export .ics creates a snapshot of all open tasks with titles and optional alarms
 ## Accounts and offline sync
 Use Node 24 or later and run `npm start`. Open http://127.0.0.1:8090/ and choose Sign in, then Create account. Usernames accept letters, digits, underscores and hyphens (3–32). Use a unique password of 12–128 characters. There is no password reset flow. The file version and static servers support guest mode only. Different ports, file URLs, demo and accounts have separate storage. Guest data does not migrate automatically.
 
-Sign in on another browser using the same server. Confirmed tasks, source text and revisions, attendance, profile and reminder settings travel together. Original uploads stay local. The server stores readable planner data. Use synthetic data for testing. Only use trusted devices. A signed-in offline copy stays accessible on the device even after server session expiry until you sign out online. Reauthenticate after seven days. Wait for Synced before switching devices. Sign-out requires connectivity and a clean sync.
+Sign in on another browser using the same server. Confirmed tasks, source text and revisions, attendance, profile and reminder settings travel together. Original uploads stay local. The server stores readable planner data. Use synthetic data for testing. Only use trusted devices. Account planners lock on reload and after 15 idle minutes. Unlock offline with the account password. Older plaintext copies require one online sign-in per device to encrypt or use Remove local copy. Reauthenticate after seven days. Wait for Synced before switching devices. Sign-out requires connectivity and a clean sync.
 
 After the first online load and service worker installation, reopen the same URL offline. Changes queue locally and retry on reconnect or every 15 seconds with the account planner open. Keep one editing tab per device. If two devices change the planner, click the account button and Resolve changes. Choosing a version replaces the other whole workspace. There is no automatic record merge. Requests over 2 MB cannot sync.
 
@@ -50,3 +50,12 @@ Run node --test and node sync-check.cjs (Chrome and Playwright Core required). T
 
 ## Vercel target
 The static build copies only the offline app assets into dist. The serverless API uses a private Vercel Blob store connected through BLOB_READ_WRITE_TOKEN. Keep this variable on the server. Each account uses a separate object with conditional writes. Hosting starts with a separate account database and does not import local SQLite or guest data. The local start command continues to use SQLite. Install dependencies with npm ci before running tests. Cloud adapter tests use an in-memory stand-in.
+
+## Account recovery and erasure
+After signing in, open the account menu in your personal workspace. Download backup encrypts your complete planner using a separate passphrase. Keep the file and passphrase separately. Restore backup requires the passphrase and explicit confirmation before replacing all tasks, history, profile, attendance and reminder preferences. Restoring into a new account is possible. This is manual recovery, with no password reset or provider rollback.
+
+Lock protects the offline account planner with a password-derived AES-GCM key kept in memory while unlocked. Guest/demo storage and account identifiers remain readable. The server processes readable data. Close old tabs and sign in once on every previously used device. To erase the server account and all sessions enter your password and DELETE. Manually remove other devices' local copies and independent exported files. Service-provider retention is separate.
+
+Cloud login, registration and deletion share a 12-attempt fixed minute window per IP using private conditional Blob writes. A shared campus network can hit this limit. The counter stores hashed IPs until the bucket is next updated in another window. This is application-level throttling. The local SQLite server uses its own process limiter.
+
+Run node recovery-check.cjs against an isolated local database to rehearse recovery and deletion with synthetic data.

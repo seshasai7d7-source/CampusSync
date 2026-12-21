@@ -5,7 +5,7 @@ const {randomBytes,scrypt,timingSafeEqual,createHash}=require('node:crypto')
 const derive=require('node:util').promisify(scrypt)
 const random=()=>randomBytes(32).toString('hex')
 const digest=s=>createHash('sha256').update(s).digest('hex')
-const files=new Set(['index.html','core.js','readers.js','app.js','inbox.js','calendar.js','sync.js','sw.js','validate.js'])
+const files=new Set(['index.html','core.js','readers.js','app.js','inbox.js','calendar.js','vault.js','sync.js','sw.js','validate.js'])
 function createServer(file){
  const db=new DatabaseSync(file)
  db.exec(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT UNIQUE,salt TEXT,hash BLOB,rev INTEGER DEFAULT 0,body TEXT);
@@ -39,13 +39,28 @@ function createServer(file){
    const cookie=value=>res.setHeader('Set-Cookie','csSession='+value+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(value?604800:0)+(origin.startsWith('https:')?'; Secure':''))
    const revoke=()=>db.prepare('DELETE FROM sessions WHERE token=? OR expires<=?').run(token,Date.now())
    if(url==='/api/logout'){revoke();cookie('');return send(200)}
-   if(['/api/register','/api/login'].includes(url)){
+   if(['/api/register','/api/login','/api/delete'].includes(url)){
     const name=String(body.name).trim().toLowerCase()
     if(!/^[a-z0-9_-]{3,32}$/.test(name)||typeof body.password!=='string'||body.password.length<12||body.password.length>128)return send(400)
     const ip=req.socket.remoteAddress
     const hits=(attempts.get(ip)||[]).filter(t=>Date.now()-t<60000)
     if(hits.length>=15)return send(429)
     attempts.set(ip,[...hits,Date.now()])
+    if(url==='/api/delete'){
+     const owner=db.prepare('SELECT id,salt,hash FROM users JOIN sessions ON owner=id WHERE token=? AND expires>? AND name=?').get(token,Date.now(),name)
+     if(!owner||owner.id!==body.id)return send(401)
+     if(body.confirm!=='DELETE')return send(400)
+     const hash=await derive(body.password,owner.salt,64,{N:32768,r:8,p:3,maxmem:67108864})
+     if(!timingSafeEqual(owner.hash,hash))return send(403)
+     db.exec('BEGIN IMMEDIATE')
+     try{
+      db.prepare('DELETE FROM sessions WHERE owner=?').run(owner.id)
+      db.prepare('DELETE FROM users WHERE id=?').run(owner.id)
+      db.exec('COMMIT')
+     }catch(e){db.exec('ROLLBACK');throw e}
+     cookie('')
+     return send(200)
+    }
     const existing=db.prepare('SELECT id,salt,hash FROM users WHERE name=?').get(name)
     const salt=existing?.salt||random()
     const hash=await derive(body.password,salt,64,{N:32768,r:8,p:3,maxmem:67108864})

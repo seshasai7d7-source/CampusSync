@@ -22,3 +22,5 @@ Account sync — Codex, effort setting unavailable. Chose a self-hosted single-i
 Vercel preparation — Codex, effort unavailable. Added a private Blob adapter and allowlisted static build. 19 local tests passed. The cloud test used simulated storage with independent handler instances and a concurrent write conflict. Production persistence and HTTPS require separate verification.
 
 Production review — Codex, effort unavailable. See REVIEW.md for scope, residual concerns and pilot protocol. 19 local tests passed plus offline imports, profile, review, calendar, sync and pilot rehearsal. Participant outcomes are separate from automated evidence.
+
+Account controls — Codex, effort unavailable. 19 tests passed, including simulated private storage quota windows and account erasure. Chrome verified password-protected account storage, offline reload, two-device conflict handling, wrong passphrase rejection, restore, lock, deletion and rejected subsequent login on an isolated server. Existing calendar, pilot, upload, review and profile checks passed. Recovery requires a user-created backup.

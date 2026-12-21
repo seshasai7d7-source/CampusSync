@@ -82,7 +82,7 @@ button:disabled{opacity:.55;cursor:wait}
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
 <div class=links><button onclick="view(0)">Overview</button><button onclick="view(1)">Deadlines</button><button onclick="view(2)">Attendance</button><button onclick="view(3)">Calendar</button><button id=demo onclick="toggle()">Exit demo</button></div>
 <button class=primary onclick="if(document.querySelector(&quot;.grid>section&quot;).hidden)view(1);notice()">＋ Smart Inbox</button></nav></header>
-<main><div style="display:flex;justify-content:flex-end;margin-top:12px"><button id=account onclick="accounts()">Sign in</button></div><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
+<main><div style="display:flex;justify-content:flex-end;margin-top:12px"><button disabled id=account onclick="accounts()">Sign in</button></div><div class=banner><small id=today></small><h1 id=heading>Academic overview</h1>
 <div class=stats><div><b id=count></b><small>Open tasks</small></div><div><b id=summary></b><small>Completed</small></div><div><b id=average></b><small>Attendance</small></div></div>
 <svg aria-hidden="true" viewBox="0 0 560 210" preserveAspectRatio="xMaxYMax meet">
 <defs>
@@ -132,5 +132,6 @@ button:disabled{opacity:.55;cursor:wait}
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
-<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=sync.js></script><script src=app.js></script><script>startSync()</script>
+<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=app.js></script><script>startSync()</script>
+
 

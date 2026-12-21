@@ -7,8 +7,8 @@ function sample(){
  return revise(null,{title,date:d.toLocaleDateString('sv-SE'),time:'17:00',type:['Assignment','Exam','Project','Admin'][i],source:title+' deadline is '+fmt(d)+' at 5 PM.'})
  }),classes:[['Algorithms',18,20],['Databases',14,18],['Computer Networks',16,19]]}
 }
-let demoMode=localStorage.csMode!=='personal',data
-function toggle(){demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
+let demoMode=!!account||localStorage.csMode!=='personal',data
+function toggle(){if(account&&!vaultKey)return accounts();demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
 function load(){data=localPlanner()||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
 function save(){persist();$('box').close();render()}
 function render(){

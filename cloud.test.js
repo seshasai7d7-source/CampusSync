@@ -7,8 +7,9 @@ test('cloud adapter persists across handler instances and rejects stale writes',
    assert.equal(opts.access,'private')
    assert.equal(opts.useCache,false)
    const record=rows.get(path)
-   return record?{stream:new Response(record.data).body,blob:{etag:record.etag}}:null
+   return record?{stream:new Response(record.data).body,blob:{etag:record.etag,url:path}}:null
   },
+  async del(path,opts){assert.equal(rows.get(path).etag,opts.ifMatch);rows.delete(path)},
   async put(path,data,opts){
    assert.equal(opts.access,'private')
    const old=rows.get(path)
@@ -33,4 +34,13 @@ test('cloud adapter persists across handler instances and rejects stale writes',
  await call('logout',{},cookie)
  assert.equal((await call('read',{id},cookie)).status,401)
  assert.equal((await call('read',{id},second.cookie)).status,200)
+ const request={...user,id,confirm:'DELETE'}
+ assert.equal((await call('delete',{...request,password:'wrong password'},second.cookie)).status,403)
+ assert.equal((await call('delete',request,second.cookie)).status,200)
+ assert.equal((await call('read',{id},second.cookie)).status,401)
+ assert.equal([...rows.keys()].filter(x=>x.startsWith('accounts/')).length,0)
+ const {allow}=require('./api/[action].js')
+ for(let n=0;n<12;n++)assert.ok(await allow(store,'test',60000))
+ assert.equal(await allow(store,'test',60000),false)
+ assert.ok(await allow(store,'test',120000))
 })

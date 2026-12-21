@@ -5,6 +5,7 @@
 !inbox.js
 !calendar.js
 !readers.js
+!vault.js
 !sync.js
 !validate.js
 !sw.js

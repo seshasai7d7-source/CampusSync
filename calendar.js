@@ -91,12 +91,14 @@ function settings(){
   save()
  })
 }
+const alertMemory=new Map()
 function refreshPlanner(){
+ const storage=account&&!demoMode?{getItem:k=>alertMemory.get(k),setItem:(k,v)=>alertMemory.set(k,v)}:localStorage
  if(!$('calendar').hidden)drawCalendar()
  const now=new Date(),day=localDay(now)
  $('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  const key=workspace()+'Alerts'
- const state=JSON.parse(localStorage.getItem(key)||'{}')
+ const state=JSON.parse(storage.getItem(key)||'{}')
  const opts=data.reminders||{}
  const saved=localPlanner()||data
  const events=scheduled(saved.tasks,saved.reminders||{},now)
@@ -110,12 +112,12 @@ function refreshPlanner(){
  const dismiss=document.createElement('button')
  dismiss.textContent='Dismiss'
  dismiss.onclick=()=>{
-  localStorage.setItem(key,JSON.stringify({sent:active,hidden:active}))
+  storage.setItem(key,JSON.stringify({sent:active,hidden:active}))
   box.hidden=true
  }
  box.prepend(dismiss)
  const next=JSON.stringify({sent:active,hidden})
- if((events.length||state.sent?.length)&&localStorage.getItem(key)!==next)localStorage.setItem(key,next)
+ if((events.length||state.sent?.length)&&storage.getItem(key)!==next)storage.setItem(key,next)
  if(fresh.length&&saved.reminders?.desktop&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
   try{
    const n=new Notification('CampusSync'+(demoMode?' · Demo':''),{body:fresh.includes(day+'-digest')?'Your daily summary is ready.':'You have upcoming deadlines.',tag:'campus-'+key})
