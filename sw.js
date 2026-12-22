@@ -1,8 +1,8 @@
-const cacheName='campussync-5'
-const assets=['./','index.html','core.js','app.js','inbox.js','calendar.js','vault.js','sync.js','validate.js','readers.js']
+const cacheName='campussync-6'
+const assets=['./','index.html','core.js','placement.js','app.js','inbox.js','calendar.js','vault.js','sync.js','validate.js','readers.js']
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)))
 self.onactivate=e=>e.waitUntil((async()=>{
- await caches.delete('campussync-4')
+ await caches.delete('campussync-5')
  await self.clients.claim()
 })())
 self.onfetch=e=>{

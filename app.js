@@ -18,6 +18,7 @@ function render(){
  document.querySelectorAll('.areas button').forEach(el=>el.classList.toggle('picked',el.textContent===$('area').value))
 
  refreshPlanner()
+ if(!$('placementHub').hidden)drawHub()
  if(!$('studyPanel').hidden)drawStudy()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':account?'Account planner':'Personal planner')+(!demoMode&&account?' · Offline copy on this device':' · Saved only in this browser')
@@ -75,6 +76,8 @@ function view(index){
  document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
  $('workload').hidden=index!==0
  $('calendar').hidden=index!==3
+ $('placementHub').hidden=index!==5
+ if(index===5)drawHub()
  $('studyPanel').hidden=index!==4
  if(index===4)drawStudy()
  document.querySelector('.grid').hidden=index>=3
@@ -82,7 +85,7 @@ function view(index){
  document.querySelector('.grid').classList.toggle('single',index!==0)
  document.querySelector('.grid>section').hidden=index===2
  document.querySelector('aside').hidden=index===1
- $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan'][index]
+ $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan','Placement Hub'][index]
 }
 view(0)
 function reviewQueue(source,items,index,revision){

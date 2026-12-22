@@ -147,9 +147,26 @@ nav #demo{font-size:11px;padding:6px}
 #studyPanel .row{margin-top:12px;padding-top:12px}
 #prep{margin-top:25px}
 @media(max-width:700px){#studyStats,#weekStrip{gap:3px}#studyStats div{padding:8px}#studyStats b{font-size:16px}#studyStats small,#weekStrip span{font-size:11px}#weekStrip button{font-size:12px}.links{gap:0}nav .links button{padding:6px 2px;font-size:11px}}
+
+#hubStats,.hubGrid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+#hubStats div{background:#fff;padding:19px;border:1px solid #e4e5ef;border-radius:16px}
+#hubStats b{display:block;font-size:25px;color:#5643bc;margin:6px 0}
+#hubStats div:nth-child(2) b{color:#197c72}
+#hubStats div:nth-child(3) b{color:#aa5420}
+.hubGrid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.hubGrid section{padding:20px;margin-bottom:16px}
+.hubGrid .line{flex-wrap:wrap;gap:8px}
+.hubGrid .task{min-width:110px}
+.hubGrid .row button:not(.task){font-size:12px;color:#543ab6}
+.resumeItem{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #edecf4;cursor:pointer}
+.resumeItem input{flex:none;margin:0}
+.resumeItem small{display:block}
+dialog h3,dialog li{overflow-wrap:anywhere}
+@media(max-width:959px){.links{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.links button{justify-content:center}.hubGrid{display:block}}
+@media(max-width:650px){#hubStats{grid-template-columns:1fr 1fr;gap:8px}#hubStats div{padding:12px}#hubStats small{font-size:12px}.hubGrid section{padding:14px}}
 </style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
-<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button><button onclick="view(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study plan</button></div>
+<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button><button onclick="view(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study plan</button><button id=hubLink onclick="view(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M12 10v5"/></svg>Placement Hub</button></div>
 <button class=primary onclick="view(1);resetFilters(true);notice()">＋ Smart Inbox</button>
 <div class=areas><small>WORKSPACES</small><button onclick="showArea(this.textContent)"><i></i>Academic</button><button onclick="showArea(this.textContent)"><i></i>Placement</button><button onclick="showArea(this.textContent)"><i></i>Study</button><button onclick="showArea(this.textContent)"><i></i>Portfolio</button><button onclick="showArea(this.textContent)"><i></i>Personal</button></div>
 <button id=demo onclick="toggle()">Exit demo</button></nav></header>
@@ -189,6 +206,21 @@ nav #demo{font-size:11px;padding:6px}
 </div>
 
 <div id=alerts role=status hidden></div>
+
+<div hidden id=placementHub>
+<div id=hubStats></div>
+<div class=hubGrid>
+<div>
+<section><div class=line><h2 id=roadHeading></h2><button class=primary id=roadmap onclick="roadmap()">Plan roadmap</button></div>
+<p id=roadNote></p><progress id=roadProgress aria-label="Placement completion"></progress><div id=milestones></div></section>
+<section><div class=line><h2>DSA practice</h2><button id=addProblem onclick="addPlacement('dsa')">＋ Problem</button></div><div id=problems></div></section>
+<section><div class=line><h2>Mock interviews</h2><button id=addMock onclick="addPlacement('mock')">＋ Interview</button></div><div id=interviews></div></section>
+</div>
+<div>
+<section><div class=line><h2>Target companies</h2><button id=addCompany onclick="addPlacement('company')">＋ Company</button></div><div id=companies></div></section>
+<section><h2>Résumé readiness</h2><p>Self-assessment for your next application</p><div id=readiness></div></section>
+</div>
+</div></div>
 <section hidden id=studyPanel>
 <div class=line><h2>Next seven days</h2><button class=primary onclick="availability()">Study hours</button></div>
 <p id=studyNote></p><div id=studyStats></div><div id=shortfall></div>
@@ -209,4 +241,4 @@ nav #demo{font-size:11px;padding:6px}
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section><section id=workload><h2>Open workload</h2><div id=allocation></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
-<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=app.js></script><script>startSync()</script>
+<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=placement.js></script><script src=app.js></script><script>startSync()</script>

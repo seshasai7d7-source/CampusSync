@@ -5,7 +5,7 @@ const {randomBytes,scrypt,timingSafeEqual,createHash}=require('node:crypto')
 const derive=require('node:util').promisify(scrypt)
 const random=()=>randomBytes(32).toString('hex')
 const digest=s=>createHash('sha256').update(s).digest('hex')
-const files=new Set(['index.html','core.js','readers.js','app.js','inbox.js','calendar.js','vault.js','sync.js','sw.js','validate.js'])
+const files=new Set(['index.html','core.js','readers.js','placement.js','app.js','inbox.js','calendar.js','vault.js','sync.js','sw.js','validate.js'])
 function createServer(file){
  const db=new DatabaseSync(file)
  db.exec(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT UNIQUE,salt TEXT,hash BLOB,rev INTEGER DEFAULT 0,body TEXT);

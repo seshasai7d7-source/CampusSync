@@ -1,6 +1,7 @@
 **
 !index.html
 !core.js
+!placement.js
 !app.js
 !inbox.js
 !calendar.js

@@ -15,9 +15,9 @@ Use one planner for academic, study, placement and portfolio work. Each module s
 
 ## B · Placement preparation
 
-- [ ] B1 — Start with a software developer roadmap. Ask for target date and weekly availability. Offer editable milestones for coding, core subjects, projects, résumé and mock interviews.
-- [ ] B2 — Preview a weekly plan before saving. Leave excess work unscheduled and explain the shortfall. Applying the same plan twice must not duplicate tasks.
-- [ ] B3 — Track practice attempts and topics to revisit. Completing a practice task must update roadmap progress.
+- [x] B1 — Start with a software developer roadmap. Ask for target date and weekly availability. Offer editable milestones for coding, core subjects, projects, résumé and mock interviews.
+- [x] B2 — Preview a weekly plan before saving. Leave excess work unscheduled and explain the shortfall. Applying the same plan twice must not duplicate tasks.
+- [x] B3 — Track practice attempts and topics to revisit. Completing a practice task must update roadmap progress.
 
 ## C · Academic workload
 
