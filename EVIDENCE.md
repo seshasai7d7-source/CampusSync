@@ -67,3 +67,11 @@ Phase 7 — Codex, effort unavailable. Added local daily activity totals, weekly
 All 39 Node tests and 14 browser workflows passed locally. The latter included image, scanned PDF and text PDF import, offline sync conflict resolution and disposable-account restore, deletion and rejected login. Run node release-check.cjs separately to verify the production headers and offline shell.
 
 Production verification of 0b55193 passed GitHub Actions, HTTPS headers, offline reload and all nine navigation views. A live synthetic account accepted four writes before repeated HTTP 503 responses. The deletion request also returned 503. Cloud recovery remains unverified.
+
+## Phase 8 closure | Production cloud recovery
+
+The following results supersede the 0b55193 advisory. Diagnostics in 31b88c7 identified a BlobPreconditionFailedError after four successful planner saves. The SDK reported a generic Error name. Commit 00426a6 requested identity encoding for uncached private reads and recognized the SDK conflict class. Conditional ETag writes and deletes remain mandatory. The same failing session then saved successfully and its disposable account was deleted (HTTP 200).
+
+A fresh Chrome test on the production URL passed repeated saves, encrypted backup download, incorrect passphrase rejection, restore and an independent browser session loading the restored course and study budget. After account deletion, the second session received HTTP 401 and a new login failed. These are synthetic tests. Earlier abandoned test accounts from the original release run could not be individually verified.
+
+Run node --test and node recovery-check.cjs locally. To repeat against an authorized deployment, pass its HTTPS URL as the argument to recovery-check.cjs. This creates and deletes a disposable account on success. Run node release-check.cjs for the production offline shell. The local suite passed 39 tests including a real SDK conflict exception and original representation checks.

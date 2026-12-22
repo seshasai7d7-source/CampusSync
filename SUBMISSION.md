@@ -1,7 +1,5 @@
 # CampusSync 2.0 | Competition entry
 
-> **Release advisory** Use the guest demo or offline ZIP for judging. Production returned HTTP 503 during repeated cloud saves and account deletion. Keep local backups and avoid personal data until recovery and deletion are verified.
-
 **One-line pitch**
 CampusSync turns scattered college notices into a weekly plan students can verify, follow offline and revise when deadlines change.
 

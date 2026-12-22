@@ -29,3 +29,7 @@ Automated rehearsal via node pilot-check.cjs passed at 390px with duplicate conf
 The earlier findings are a historical baseline. Commit 057d43b added encrypted offline account copies, shared cloud authentication limits, recovery and deletion. See vault.js, sync.js and recovery-check.cjs. Use a disposable account for recovery tests. Keep backup passphrases separately. Guest browser storage and downloaded reports or portfolio exports should be treated as private files. Shared devices remain a risk.
 
 The release dependency audit returned zero known advisories at check time. The static build copies an allowlist of assets. The service worker precaches application assets and retires old numbered CampusSync caches. These checks do not establish independent penetration testing, provider retention guarantees or full accessibility compliance.
+
+## Cloud incident follow-up
+
+Production verification on 00426a6 confirmed the fix for repeated conditional save and deletion failures. See the Phase 8 closure in EVIDENCE.md. Remote access was denied after deletion. This does not erase copies exported earlier or offline copies on disconnected devices. Keep backup credentials separate.

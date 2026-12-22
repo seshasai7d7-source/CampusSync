@@ -6,6 +6,7 @@ test('cloud adapter persists across handler instances and rejects stale writes',
   async get(path,opts){
    assert.equal(opts.access,'private')
    assert.equal(opts.useCache,false)
+   assert.equal(opts.headers['Accept-Encoding'],'identity')
    const record=rows.get(path)
    return record?{stream:new Response(record.data).body,blob:{etag:record.etag,url:path}}:null
   },
@@ -13,7 +14,7 @@ test('cloud adapter persists across handler instances and rejects stale writes',
   async put(path,data,opts){
    assert.equal(opts.access,'private')
    const old=rows.get(path)
-   if(old&&(!opts.allowOverwrite||old.etag!==opts.ifMatch))throw Object.assign(Error(),{name:'BlobPreconditionFailedError'})
+   if(old&&(!opts.allowOverwrite||old.etag!==opts.ifMatch))throw new (require('@vercel/blob').BlobPreconditionFailedError)()
    rows.set(path,{data,etag:require('crypto').randomUUID()})
   }
  }
