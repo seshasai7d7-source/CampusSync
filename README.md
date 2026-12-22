@@ -64,3 +64,8 @@ Run node recovery-check.cjs against an isolated local database to rehearse recov
 New task supports an optional date, time, effort estimate and HTTP(S) source. Choose Academic, Placement, Study, Portfolio or Personal. Older tasks default to Academic. Select a title to edit it or inspect its history. Only scheduled tasks enter reminders and exports. This week runs Monday through Sunday. The overview chart sums open estimates across all areas. Filters affect the task list. Smaller screens use top navigation and an area selector.
 
 Run node tasks-check.cjs to exercise offline scheduling and completion at three viewport widths. See ROADMAP.md for upcoming modules.
+
+## Study plan
+Choose Study plan and set Study hours in minutes per weekday. Zero reserves a day off. The 60-minute preview becomes active when you save. This rolling seven-day plan uses remaining estimates for Academic and Study tasks and all exams. Earlier cutoffs come first with priority breaking ties. The planner spreads work over the least occupied eligible days. Timed tasks and exams reserve the due day. Untimed work may use its due day. Undated work uses spare capacity.
+
+Review daily suggestions on the calendar. Log study records a full suggested block today and recalculates the plan. Exam prep divides into review, practice and recall. Complete the actual exam separately. There are no fixed clock slots or changes to deadlines. Attendance targets default to 75 percent and can be changed in each course. Run node study-check.cjs for the offline browser check.

@@ -1,3 +1,4 @@
+let studyIndex=0
 const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 let period='All dates'
 const now=new Date(),fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
@@ -17,6 +18,7 @@ function render(){
  document.querySelectorAll('.areas button').forEach(el=>el.classList.toggle('picked',el.textContent===$('area').value))
 
  refreshPlanner()
+ if(!$('studyPanel').hidden)drawStudy()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':account?'Account planner':'Personal planner')+(!demoMode&&account?' · Offline copy on this device':' · Saved only in this browser')
  let open=data.tasks.filter(t=>!t.done)
@@ -31,14 +33,14 @@ function render(){
  const candidates=data.tasks.map((t,i)=>({...t,i,fit:t.manual&&!t.audience?{status:'Match',reason:''}:relevance(t.audience,profile)})).sort((a,b)=>((a.date||'z')+a.time).localeCompare((b.date||'z')+b.time)).filter(t=>t.title.toLowerCase().includes($('query').value.trim().toLowerCase())&&inPeriod(t,period)&&(!$('area').value||taskArea(t)===$('area').value)&&[!t.done,t.done,true][$('filter').selectedIndex])
  const visible=candidates.filter(t=>scope==='All'||scope===t.fit.status||(scope==='Relevant'&&t.fit.status!=='Outside'))
  $('profile').setAttribute('aria-label','Edit student profile')
- $('coverage').textContent=visible.length+' of '+candidates.length+' shown · '+visible.reduce((n,t)=>n+(t.minutes||0),0)+' min estimated'
+ $('coverage').textContent=visible.length+' of '+candidates.length+' shown · '+visible.reduce((n,t)=>n+remainingMinutes(t),0)+' min estimated'
  $('list').innerHTML=visible.map(t=>{
  const late=t.date&&!t.done&&dueAt(t)<new Date()
  const area=taskArea(t)
- const meta=[t.type,t.date?(late?'Overdue · ':'')+fmt(dueAt(t))+' '+t.time:'Unscheduled',t.minutes?t.minutes+' min':'',t.priority==='High'?'High priority':''].filter(Boolean)
+ const meta=[t.type,t.date?(late?'Overdue · ':'')+fmt(dueAt(t))+' '+t.time:'Unscheduled',t.minutes?remainingMinutes(t)+' min'+(t.studied?' left':''):'',t.priority==='High'?'High priority':''].filter(Boolean)
  return `<div class="line row"><input type=checkbox aria-label="Completed" ${t.done?'checked':''} onchange="data.tasks[${t.i}].done=this.checked;save()"><button class="task ${t.done?'done':''}" onclick="details(${t.i})">${esc(t.title)}<small>${esc(meta.join(' · '))}</small>${t.fit.reason&&(t.audience||scope!=='All')?'<small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small>':''}</button><em class="${esc(area)}">${esc(area)}</em></div>`
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
- $('courses').innerHTML=data.classes.map(([name,a,b],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div></div>').join('')||'<p>Add a course to track classes attended.</p>'
+ $('courses').innerHTML=data.classes.map(([name,a,b,target=75],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div><small class=advice>'+target+'% target · '+attendanceAdvice(a,b,target)+'</small></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
 function modal(title,html,fn){
  $('box').innerHTML='<div class=line><h2>'+title+'</h2><button aria-label="Close" onclick="$(\'box\').close()">×</button></div><form>'+html+'</form>'
@@ -61,10 +63,10 @@ function notice(i){
  inbox()
 }
 function course(i){
- let [name,a,b]=data.classes[i]||['',0,0]
- modal('Course attendance','<label>Course<input required id=name value="'+esc(name)+'"></label><label>Attended<input required type=number min=0 id=a value="'+a+'"></label><label>Total classes<input required type=number min=0 id=b value="'+b+'"></label><button class=primary>Save attendance</button>',()=>{
+ let [name,a,b,target=75]=data.classes[i]||['',0,0]
+ modal('Course attendance','<label>Course<input required id=name value="'+esc(name)+'"></label><label>Attended<input required type=number min=0 id=a value="'+a+'"></label><label>Total classes<input required type=number min=0 id=b value="'+b+'"></label><label>Attendance target (%)<input type=number required min=1 max=100 id=targetPct value="'+target+'"></label><button class=primary>Save attendance</button>',()=>{
  if(+$('a').value>+$('b').value)return alert('Attended cannot exceed total classes.')
- data.classes[i??data.classes.length]=[$('name').value,+$('a').value,+$('b').value];save()
+ data.classes[i??data.classes.length]=[$('name').value,+$('a').value,+$('b').value,+$('targetPct').value];save()
  })
 }
 load()
@@ -73,12 +75,14 @@ function view(index){
  document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
  $('workload').hidden=index!==0
  $('calendar').hidden=index!==3
- document.querySelector('.grid').hidden=index===3
+ $('studyPanel').hidden=index!==4
+ if(index===4)drawStudy()
+ document.querySelector('.grid').hidden=index>=3
  if(index===3)drawCalendar()
  document.querySelector('.grid').classList.toggle('single',index!==0)
  document.querySelector('.grid>section').hidden=index===2
  document.querySelector('aside').hidden=index===1
- $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar'][index]
+ $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan'][index]
 }
 view(0)
 function reviewQueue(source,items,index,revision){
@@ -153,9 +157,9 @@ function resetFilters(keepScope=false){
 function showArea(name){
  view(1);resetFilters();$('area').value=name;render()
 }
-function editTask(i){
+function editTask(i,exam=false){
  const old=data.tasks[i]
- const t=old||{area:$('area').value||'Academic',type:'Assignment',priority:'Normal',source:'',manual:true}
+ const t=old||{area:exam?'Academic':$('area').value||'Academic',type:exam?'Exam':'Assignment',priority:'Normal',source:'',manual:true}
  const select=(id,label,values,value)=>'<label>'+label+'<select id="'+id+'">'+values.map(x=>'<option '+(value===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
  modal(old?'Edit task':'New task',`
  <label>Task title<input required id=taskTitle maxlength=180 value="${esc(t.title||'')}" placeholder="What needs doing?"></label>
@@ -163,13 +167,14 @@ function editTask(i){
  ${select('taskArea','Area',['Academic','Placement','Study','Portfolio','Personal'],taskArea(t))}
  ${select('taskType','Category',['Assignment','Exam','Admin','Project','Practice','Reading','Other'],t.type)}
  ${select('taskPriority','Priority',['Normal','High','Low'],t.priority)}
- <label>Estimated minutes<input type=number min=1 max=10080 id=minutes value="${t.minutes||''}"></label>
+ <label>Total ${t.type==='Exam'?'prep ':''}minutes<input type=number min=1 max=10080 id=minutes value="${t.minutes||''}"></label>
  <label>Due date (optional)<input type=date id=taskDate value="${t.date||''}"></label>
  <label>Time (optional)<input type=time id=taskTime value="${t.time||''}"></label></div>
  <label>Source link (optional)<input type=url pattern="https?://.+" id=taskLink value="${esc(t.link||'')}" placeholder="https://…"></label>
  <small>Leave the date empty to keep this task unscheduled.</small>
  <p><button class=primary>Save task</button></p>`,()=>{
   const item={...t,title:$('taskTitle').value.trim(),area:$('taskArea').value,type:$('taskType').value,priority:$('taskPriority').value,minutes:Number($('minutes').value),date:$('taskDate').value,time:$('taskTime').value,link:$('taskLink').value.trim()}
+  if(item.studied>item.minutes)return alert('The estimate must cover the '+item.studied+' minutes already studied.')
   if(!item.title)return $('taskTitle').focus()
   if(item.time&&!item.date)return alert('Choose a date or clear the time.')
   if(item.date&&(!old||old.date!==item.date||old.time!==item.time)&&!confirm('Confirm deadline '+item.date+' '+item.time+'?'))return
@@ -177,18 +182,18 @@ function editTask(i){
   task.done=!!old?.done
   data.tasks[i??data.tasks.length]=task
   save()
-  if(!old){view(1);resetFilters();$('area').value=item.area;render()}
+  if(!old&&!exam){view(1);resetFilters();$('area').value=item.area;render()}
  })
 }
 function drawAllocation(open){
  const areas=['Academic','Placement','Study','Portfolio','Personal']
  const colors=['#8060ee','#ec9259','#30b39a','#569aea','#eb7b9a']
- const total=open.reduce((sum,t)=>sum+(t.minutes||0),0)
+ const total=open.reduce((sum,t)=>sum+remainingMinutes(t),0)
  if(!total){$('allocation').innerHTML='<p>Add time estimates to see your workload by area.</p>';return}
  let angle=0
  const stops=[],labels=[]
  areas.forEach((area,i)=>{
-  const minutes=open.filter(t=>taskArea(t)===area).reduce((sum,t)=>sum+(t.minutes||0),0)
+  const minutes=open.filter(t=>taskArea(t)===area).reduce((sum,t)=>sum+remainingMinutes(t),0)
   if(!minutes)return
   const next=angle+minutes*360/total
   stops.push(colors[i]+' '+angle+'deg '+next+'deg')
@@ -196,4 +201,40 @@ function drawAllocation(open){
   labels.push('<p><i style="background:'+colors[i]+'"></i>'+area+'<b>'+minutes+'m</b></p>')
  })
  $('allocation').innerHTML='<div class=ring style="background:conic-gradient('+stops.join(',')+')"><span>'+Math.floor(total/60)+'h '+total%60+'m<small>estimated</small></span></div><div>'+labels.join('')+'</div>'
+}
+function availability(){
+ const limits=data.study?.limits||Array(7).fill(60)
+ const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+ modal('Study hours','<p>Available minutes per weekday. Use 0 for days off. Saving enables study suggestions on your calendar.</p><div class=editFields>'+[1,2,3,4,5,6,0].map(i=>'<label>'+names[i]+'<input required type=number min=0 max=1440 id="budget'+i+'" value="'+limits[i]+'"></label>').join('')+'</div><button class=primary>Save availability</button>',()=>{
+  data.study={...data.study,limits:names.map((_,i)=>Number($('budget'+i).value))}
+  save()
+ })
+}
+function durationLabel(m){
+ return m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m'
+}
+function logStudy(i,minutes){
+ const t=data.tasks[i],today=localDay(new Date())
+ if(!data.study)return availability()
+ if(!confirm('Record '+minutes+' minutes studied today for '+t.title+'? The deadline stays unchanged.'))return
+ t.studied=(t.studied||0)+minutes
+ const s=data.study
+ s.loggedMinutes=(s.loggedDay===today?s.loggedMinutes:0)+minutes
+ s.loggedDay=today
+ save()
+}
+function drawStudy(){
+ const plan=studyPlan(data.tasks,data.study)
+ const day=plan.days[studyIndex]
+ $('studyNote').textContent=(data.study?'Live plan. ':'Preview with 60 minutes a day. Set study hours to activate. ')+'Academic and Study tasks plus all exams. Finish before exams and timed deadlines. Exam estimates are prep time. Undated work uses spare time.'
+ $('studyStats').innerHTML=[['Work left',plan.required],['Time available',plan.available],['Scheduled',plan.planned]].map(([label,n])=>'<div><small>'+label+'</small><b>'+durationLabel(n)+'</b></div>').join('')
+ const shortage=plan.required-plan.planned
+ $('shortfall').innerHTML=(shortage?'<b>'+durationLabel(shortage)+' could not fit this week or before the deadline</b>'+plan.gaps.map(g=>'<div>'+esc(g.title)+' · '+durationLabel(g.minutes)+(g.date?' · Due '+g.date:'')+'</div>').join(''):'')+(plan.missing.length?'<p>Missing estimates · Select a task to enter total minutes.</p>'+plan.missing.map(t=>'<button onclick="editTask('+t.i+')">'+esc(t.title)+'</button>').join(' '):'')
+ $('weekStrip').innerHTML=plan.days.map((d,i)=>{
+  const date=new Date(d.date+'T12:00')
+  return '<button aria-pressed="'+(i===studyIndex)+'" onclick="studyIndex='+i+';drawStudy()">'+date.toLocaleDateString('en-GB',{weekday:'short'})+'<br>'+date.getDate()+'<span>'+durationLabel(d.blocks.reduce((n,b)=>n+b.minutes,0))+'</span></button>'
+ }).join('')
+ $('studyDay').innerHTML='<div class=line><h2>'+(studyIndex?'':'Today · ')+fmt(new Date(day.date+'T12:00'))+'</h2><small>'+durationLabel(day.free)+' free'+(day.logged?' · '+durationLabel(day.logged)+' logged':'')+'</small></div>'+(day.blocks.map(b=>'<div class="row line"><div><b>'+esc(b.title)+'</b><small>'+b.activity+' · '+b.minutes+' min</small></div>'+(studyIndex===0&&data.study?'<button onclick="logStudy('+b.i+','+b.minutes+')">Log study</button>':'<button onclick="editTask('+b.i+')">Edit task</button>')+'</div>').join('')||'<p>No sessions scheduled for this day.</p>')
+ const exams=data.tasks.map((t,i)=>({...t,i})).filter(t=>t.type==='Exam'&&!t.done)
+ $('prep').innerHTML='<div class=line><h2>Exam preparation</h2><button onclick="editTask(undefined,true)">＋ Exam</button></div>'+exams.map(t=>'<div class=row><div class=line><b>'+esc(t.title)+'</b><button onclick="editTask('+t.i+')">Edit prep</button></div><small>'+(t.date||'No exam date')+' · '+(t.minutes?(t.studied||0)+' of '+t.minutes+' min studied':'Add a prep estimate')+'</small><progress max="'+(t.minutes||1)+'" value="'+(t.studied||0)+'"></progress></div>').join('')+'<p>Prep moves from concept review to practice and final recall. Mark the exam complete separately after it takes place.</p>'
 }

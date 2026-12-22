@@ -56,14 +56,23 @@ function drawCalendar(){
  $('month').textContent=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})
  $('chosen').textContent=fmt(d)
  const today=localDay(new Date())
+ const sessions=data.study?studyPlan(data.tasks,data.study).days:[]
  let html=['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<small>'+x+'</small>').join('')
  html+='<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7)
  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
   const day=localDay(new Date(y,m,i)),n=data.tasks.filter(t=>t.date===day&&!t.done).length
-  html+='<button data-day="'+day+'" onclick="pickDay(this.dataset.day)" class="'+(today===day?'current':'')+'" aria-pressed="'+(day===selectedDay)+'" aria-label="'+day+', '+n+' open">'+i+'<span>'+'●'.repeat(Math.min(3,n))+'</span></button>'
+  const study=sessions.some(d=>d.date===day&&d.blocks.length)
+  html+='<button data-day="'+day+'" onclick="pickDay(this.dataset.day)" class="'+(today===day?'current':'')+'" aria-pressed="'+(day===selectedDay)+'" aria-label="'+day+', '+n+' open'+(study?', study planned':'')+'">'+i+'<span>'+(study?'◆':'')+'●'.repeat(Math.min(3,n))+'</span></button>'
  }
  $('days').innerHTML=html
  $('agenda').innerHTML=data.tasks.map((t,i)=>({...t,i})).filter(t=>t.date===selectedDay).sort((a,b)=>dueAt(a)-dueAt(b)).map(t=>'<button onclick="details('+t.i+')">'+(t.done?'✓ Completed':t.time||'End of day')+' · '+esc(t.title)+'</button>').join('')||'<p>No deadlines on this date.</p>'
+ if(data.study){
+  const studyDay=sessions.find(d=>d.date===selectedDay)
+  if(studyDay?.blocks.length){
+   if(!$('agenda').querySelector('button'))$('agenda').textContent=''
+   $('agenda').innerHTML+=studyDay.blocks.map(b=>'<button onclick="details('+b.i+')">Study · '+b.minutes+' min · '+esc(b.title)+' · '+b.activity+'</button>').join('')
+  }
+ }
  const opts=data.reminders||{}
  $('plan').textContent=(opts.hours?opts.hours+'h before deadlines':'Deadline alerts off')+' · '+(opts.daily?'Daily at '+opts.daily:'Daily summary off')
 }

@@ -154,3 +154,62 @@ function inPeriod(task,period,now=new Date()){
  return !!task.date&&task.date>=iso(start)&&task.date<=iso(end)
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{inPeriod,taskArea})
+
+function attendanceAdvice(attended,total,target=75){
+ if(!total)return 'No classes yet'
+ const gap=target*total-attended*100
+ if(gap<=0)return 'Target met'
+ if(target===100)return '100% is no longer reachable'
+ return 'Attend the next '+Math.ceil(gap/(100-target))+' in a row'
+}
+function remainingMinutes(task){
+ return Math.max(0,(task.minutes||0)-(task.studied||0))
+}
+function studyPlan(tasks,settings={},now=new Date()){
+ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ const days=Array.from({length:7},(_,index)=>{
+  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+index,12)
+  const date=iso(day)
+  const limit=settings.limits?.[day.getDay()]??60
+  const logged=date===settings.loggedDay?settings.loggedMinutes||0:0
+  return {date,limit,logged,free:Math.max(0,limit-logged),blocks:[]}
+ })
+ const available=days.reduce((n,d)=>n+d.free,0)
+ const queue=tasks.map((t,i)=>({...t,i})).filter(t=>!t.done&&(['Academic','Study'].includes(taskArea(t))||t.type==='Exam'))
+ const missing=queue.filter(t=>!t.minutes)
+ const rank=t=>t.priority==='High'?0:t.priority==='Low'?2:1
+ const cutoff=t=>!t.date?'9999-12-31':t.date+(t.type==='Exam'||t.time?'':'Z')
+ queue.sort((a,b)=>cutoff(a).localeCompare(cutoff(b))||rank(a)-rank(b))
+ const gaps=[]
+ let required=0,planned=0
+ for(const task of queue){
+  let left=remainingMinutes(task)
+  if(!left)continue
+  required+=left
+  const options=days.filter(d=>d.free&&d.date<cutoff(task))
+  const allocations=new Map()
+  while(left&&options.some(d=>d.free)){
+   const day=options.filter(d=>d.free).sort((a,b)=>(b.free/b.limit)-(a.free/a.limit))[0]
+   const amount=Math.min(30,left,day.free)
+   allocations.set(day,(allocations.get(day)||0)+amount)
+   day.free-=amount
+   left-=amount
+   planned+=amount
+  }
+  let offset=task.studied||0
+  for(const day of options){
+   let amount=allocations.get(day)||0
+   while(amount){
+    const exam=task.type==='Exam'
+    const stage=offset<Math.ceil(task.minutes*.3)?0:offset<Math.ceil(task.minutes*.8)?1:2
+    const stop=exam?Math.ceil(task.minutes*[.3,.8,1][stage]):task.minutes
+    const minutes=Math.min(amount,stop-offset,50)
+    day.blocks.push({i:task.i,title:task.title,minutes,activity:exam?['Review concepts','Practice questions','Final recall'][stage]:'Focus'})
+    amount-=minutes;offset+=minutes
+   }
+  }
+  if(left)gaps.push({i:task.i,title:task.title,minutes:left,date:task.date})
+ }
+ return {days,available,required,planned,missing,gaps}
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{studyPlan,attendanceAdvice})

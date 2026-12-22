@@ -132,9 +132,24 @@ nav #demo{font-size:11px;padding:6px}
 .ring span{background:white;border-radius:50%;width:84px;height:84px;display:grid;place-content:center;font-weight:700;text-align:center;font-size:19px}
 .ring small{font-weight:400;font-size:12px}
 @media(max-width:650px){.toolbar{flex-wrap:wrap;gap:8px}.search{order:3;width:100%}.search input{padding:8px 0}}
+
+#studyPanel .line{flex-wrap:wrap}
+#studyStats,#weekStrip{display:grid;gap:10px;margin:18px 0;grid-template-columns:repeat(3,1fr)}
+#studyStats div{background:#f3f1ff;border-radius:13px;padding:16px}
+#studyStats b{display:block;font-size:22px;color:#46319c}
+#weekStrip{grid-template-columns:repeat(7,1fr)}
+#weekStrip button{min-width:0;padding:12px 3px}
+#weekStrip button[aria-pressed=true]{background:#5947db;color:white}
+#weekStrip span{display:block;font-size:12px;margin-top:7px}
+#shortfall:not(:empty){padding:13px;border-radius:12px;background:#fff4e5;color:#834217;overflow-wrap:anywhere}
+#studyPanel .row b{overflow-wrap:anywhere}
+#studyPanel .row small,#courses .advice{display:block;margin-top:5px}
+#studyPanel .row{margin-top:12px;padding-top:12px}
+#prep{margin-top:25px}
+@media(max-width:700px){#studyStats,#weekStrip{gap:3px}#studyStats div{padding:8px}#studyStats b{font-size:16px}#studyStats small,#weekStrip span{font-size:11px}#weekStrip button{font-size:12px}.links{gap:0}nav .links button{padding:6px 2px;font-size:11px}}
 </style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
-<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button></div>
+<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button><button onclick="view(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study plan</button></div>
 <button class=primary onclick="view(1);resetFilters(true);notice()">＋ Smart Inbox</button>
 <div class=areas><small>WORKSPACES</small><button onclick="showArea(this.textContent)"><i></i>Academic</button><button onclick="showArea(this.textContent)"><i></i>Placement</button><button onclick="showArea(this.textContent)"><i></i>Study</button><button onclick="showArea(this.textContent)"><i></i>Portfolio</button><button onclick="showArea(this.textContent)"><i></i>Personal</button></div>
 <button id=demo onclick="toggle()">Exit demo</button></nav></header>
@@ -174,12 +189,17 @@ nav #demo{font-size:11px;padding:6px}
 </div>
 
 <div id=alerts role=status hidden></div>
+<section hidden id=studyPanel>
+<div class=line><h2>Next seven days</h2><button class=primary onclick="availability()">Study hours</button></div>
+<p id=studyNote></p><div id=studyStats></div><div id=shortfall></div>
+<div id=weekStrip></div><div id=studyDay></div><div id=prep></div>
+</section>
 <section hidden id=calendar>
  <div class=line><h2 id=month></h2><div class=line>
  <button aria-label="Previous month" onclick="moveMonth(-1)">‹</button>
  <button onclick="pickDay(localDay(new Date()))">Today</button>
  <button aria-label="Next month" onclick="moveMonth(1)">›</button></div></div>
- <div class=planner><div><div id=days></div><small>Dots show open deadlines across all audiences.</small></div>
+ <div class=planner><div><div id=days></div><small>● Open deadlines across all audiences · ◆ Planned study</small></div>
  <div><h2 id=chosen></h2><div id=agenda></div>
  <div class=row><button class=primary onclick="settings()">Reminders</button> <button onclick="downloadCalendar()">Export .ics</button></div>
  <p id=plan></p><small>Export copies all open deadlines to a calendar file. Import it into your calendar app for alerts when CampusSync is closed. Changes need a fresh export.</small></div></div>

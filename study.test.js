@@ -1,0 +1,33 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const {studyPlan,attendanceAdvice}=require('./core')
+const checked=require('./validate')
+const now=new Date(2026,11,22,10)
+test('six hours over four available hours leaves two unscheduled',()=>{
+ const p=studyPlan([{minutes:360}],{limits:[0,0,60,60,60,60,0]},now)
+ assert.equal(p.required-p.planned,120)
+ assert.equal(p.available,240)
+ assert.ok(p.days.every(d=>d.free===0))
+})
+test('fixed exam, phased review and daily progress',()=>{
+ const exam=Object.freeze({title:'Exam',date:'2026-12-25',type:'Exam',minutes:120,studied:20})
+ const p=studyPlan([exam],{loggedDay:'2026-12-22',loggedMinutes:20},now)
+ assert.equal(p.available,400)
+ assert.equal(p.planned,100)
+ assert.deepEqual([...new Set(p.days.flatMap(d=>d.blocks.map(b=>b.activity)))],['Review concepts','Practice questions','Final recall'])
+ assert.ok(p.days.slice(3).every(d=>!d.blocks.length))
+})
+test('same day, missed deadlines, unestimated and completed work',()=>{
+ const p=studyPlan([{type:'Exam',date:'2026-12-22',minutes:60},{date:'2026-12-22',minutes:30},{date:'2026-12-21',minutes:20},{done:true,minutes:80},{title:'No time'}],{},now)
+ assert.equal(p.missing.length,1)
+ assert.equal(p.planned,30)
+ assert.equal(p.required,110)
+})
+test('attendance math and stored settings',()=>{
+ assert.equal(attendanceAdvice(7,10,75),'Attend the next 2 in a row')
+ assert.equal(attendanceAdvice(0,0),'No classes yet')
+ assert.match(attendanceAdvice(9,10,100),/no longer/)
+ assert.equal(attendanceAdvice(3,4),'Target met')
+ const p={tasks:[],classes:[['Lab',7,10,80]],study:{limits:Array(7).fill(45)}}
+ checked(p)
+ assert.throws(()=>checked({...p,study:{limits:[-1]}}))
+})

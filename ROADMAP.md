@@ -22,8 +22,8 @@ Use one planner for academic, study, placement and portfolio work. Each module s
 ## C · Academic workload
 
 - [x] Track assignments, exams, course attendance and calendar deadlines.
-- [ ] C1 — Compare estimated workload with available study time. For six hours of work and four available hours, flag two hours of excess work. Never move a fixed exam.
-- [ ] C2 — Add per-course attendance targets. Show the next classes needed to reach the target and handle a course with zero classes.
+- [x] C1 — Compare estimated workload with available study time. For six hours of work and four available hours, flag two hours of excess work. Never move a fixed exam.
+- [x] C2 — Add per-course attendance targets. Show the next classes needed to reach the target and handle a course with zero classes.
 
 ## D · Project portfolio
 
