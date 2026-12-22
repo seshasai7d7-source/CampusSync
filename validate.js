@@ -24,6 +24,18 @@ function checked(p){
   if(typeof t.audience!=='undefined'&&typeof t.audience!=='string')throw 400
  }
  for(const [name,a,b,target=75] of p.classes)if(!Number.isInteger(target)||target<1||target>100||typeof name!=='string'||!Number.isInteger(a)||!Number.isInteger(b))throw 400
+ if(p.activity!==undefined){
+  if(!p.activity||typeof p.activity!=='object'||Array.isArray(p.activity))throw 400
+  for(const [date,counts] of Object.entries(p.activity)){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!counts||typeof counts!=='object'||Array.isArray(counts))throw 400
+   if(Object.values(counts).some(n=>!Number.isSafeInteger(n)||n<0))throw 400
+  }
+ }
+ if(p.automation!==undefined){
+  const rules=p.automation
+  if(typeof rules?.queue!=='boolean'||!Number.isInteger(rules.budget)||rules.budget<5||rules.budget>480)throw 400
+  if(!rules||![6,12,24,48,72].includes(rules.hours)||['weekly','focus','reviews','attendance'].some(k=>typeof rules[k]!=='boolean'))throw 400
+ }
  if(p.portfolio!==undefined){
   const pf=p.portfolio
   if(!pf||!pf.bio||typeof pf.bio!=='object'||Array.isArray(pf.bio)||!Array.isArray(pf.projects))throw 400

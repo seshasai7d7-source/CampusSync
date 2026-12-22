@@ -110,7 +110,7 @@ function refreshPlanner(){
  const state=JSON.parse(storage.getItem(key)||'{}')
  const opts=data.reminders||{}
  const saved=localPlanner()||data
- const events=scheduled(saved.tasks,saved.reminders||{},now)
+ const events=[...scheduled(saved.tasks,saved.reminders||{},now),...ruleEvents(saved,now)]
  const active=events.map(e=>e.key==='digest'?day+'-digest':e.key)
  const fresh=active.filter(id=>!state.sent?.includes(id))
  const hidden=(state.hidden||[]).filter(id=>active.includes(id))
@@ -129,13 +129,17 @@ function refreshPlanner(){
  if((events.length||state.sent?.length)&&storage.getItem(key)!==next)storage.setItem(key,next)
  if(fresh.length&&saved.reminders?.desktop&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
   try{
-   const n=new Notification('CampusSync'+(demoMode?' · Demo':''),{body:fresh.includes(day+'-digest')?'Your daily summary is ready.':'You have upcoming deadlines.',tag:'campus-'+key})
-   n.onclick=()=>{window.focus();view(3)}
+   const n=new Notification('CampusSync'+(demoMode?' · Demo':''),{body:fresh.includes(day+'-digest')?'Your daily summary is ready.':'You have planner updates.',tag:'campus-'+key})
+   n.onclick=()=>{window.focus();view(saved.automation?8:3)}
   }catch{box.append(' · Desktop alerts unavailable.')}
  }
 }
 if(typeof window!=='undefined'){
- setInterval(refreshPlanner,30000)
+ setInterval(()=>{
+  refreshPlanner()
+  if(!$('analyticsPanel').hidden)drawAnalytics()
+  if(!$('focusQueue').hidden)renderFocus()
+ },30000)
  window.addEventListener('focus',refreshPlanner)
  window.addEventListener('storage',event=>{
   if(event.key===(workspace()+'Alerts'))refreshPlanner()

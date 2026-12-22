@@ -169,6 +169,7 @@ function manualCard(){
 function stepCard(n){const size=lesson().cards.length;cardIndex=(cardIndex+n+size)%size;drawLesson()}
 function gradeCard(ok){
  const c=lesson().cards[cardIndex]
+ logMetric(data,{cards:1})
  Object.assign(c,reviewDate(c,ok));cardIndex=(cardIndex+1)%lesson().cards.length;save()
 }
 function shuffled(values){
@@ -194,6 +195,7 @@ function drawQuiz(panel){
  function answer(value){
   const ok=value.trim().toLowerCase()===c.answer.trim().toLowerCase()
   if(ok)q.score++
+  logMetric(data,{answers:1,correct:ok?1:0})
   Object.assign(c,reviewDate(c,ok))
   if(q.at+1===q.order.length)doc.lastScore=q.score+' / '+q.order.length
   persist()

@@ -18,9 +18,11 @@ function render(){
  document.querySelectorAll('.areas button').forEach(el=>el.classList.toggle('picked',el.textContent===$('area').value))
 
  refreshPlanner()
+ renderFocus()
  if(!$('placementHub').hidden)drawHub()
  if(!$('learn').hidden)drawLesson()
  if(!$('builder').hidden)drawPortfolio()
+ if(!$('analyticsPanel').hidden)drawAnalytics()
  if(!$('studyPanel').hidden)drawStudy()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':account?'Account planner':'Personal planner')+(!demoMode&&account?' · Offline copy on this device':' · Saved only in this browser')
@@ -41,7 +43,7 @@ function render(){
  const late=t.date&&!t.done&&dueAt(t)<new Date()
  const area=taskArea(t)
  const meta=[t.type,t.date?(late?'Overdue · ':'')+fmt(dueAt(t))+' '+t.time:'Unscheduled',t.minutes?remainingMinutes(t)+' min'+(t.studied?' left':''):'',t.priority==='High'?'High priority':''].filter(Boolean)
- return `<div class="line row"><input type=checkbox aria-label="Completed" ${t.done?'checked':''} onchange="data.tasks[${t.i}].done=this.checked;save()"><button class="task ${t.done?'done':''}" onclick="details(${t.i})">${esc(t.title)}<small>${esc(meta.join(' · '))}</small>${t.fit.reason&&(t.audience||scope!=='All')?'<small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small>':''}</button><em class="${esc(area)}">${esc(area)}</em></div>`
+ return `<div class="line row"><input type=checkbox aria-label="Completed" ${t.done?'checked':''} onchange="setCompletion(data,data.tasks[${t.i}],this.checked);save()"><button class="task ${t.done?'done':''}" onclick="details(${t.i})">${esc(t.title)}<small>${esc(meta.join(' · '))}</small>${t.fit.reason&&(t.audience||scope!=='All')?'<small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small>':''}</button><em class="${esc(area)}">${esc(area)}</em></div>`
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
  $('courses').innerHTML=data.classes.map(([name,a,b,target=75],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div><small class=advice>'+target+'% target · '+attendanceAdvice(a,b,target)+'</small></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
@@ -87,6 +89,8 @@ function view(index){
  document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
  $('workload').hidden=index!==0
  $('calendar').hidden=index!==3
+ $('analyticsPanel').hidden=index!==8
+ if(index===8)drawAnalytics()
  $('builder').hidden=index!==7
  if(index===7)drawPortfolio()
  else $('recruiterPreview').replaceChildren()
@@ -101,7 +105,8 @@ function view(index){
  document.querySelector('.grid').classList.toggle('single',index!==0)
  document.querySelector('.grid>section').hidden=index===2
  document.querySelector('aside').hidden=index===1
- $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan','Placement Hub','Study Assistant','Portfolio builder'][index]
+ renderFocus()
+ $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan','Placement Hub','Study Assistant','Portfolio builder','Analytics'][index]
 }
 view(0)
 function reviewQueue(source,items,index,revision){
@@ -127,6 +132,7 @@ function reviewQueue(source,items,index,revision){
    if(j>=0&&!confirm('Replace '+data.tasks[j].title+' ('+data.tasks[j].date+') and reopen it?'))return
    if(j<0&&conflicts(item,data.tasks).some(c=>['Duplicate','Changed deadline'].includes(c.reason))&&!confirm('A matching task exists. Keep both?'))return
    const before=data.tasks.slice()
+   if(j>=0&&data.tasks[j].done)setCompletion(data,data.tasks[j],false)
    data.tasks[j<0?data.tasks.length:j]=revise(data.tasks[j],{...data.tasks[j],...item,manual:false})
    resetFilters(true)
    try{save()}catch(e){data.tasks=before;alert('Could not save. Check browser storage.');return}
@@ -236,6 +242,7 @@ function logStudy(i,minutes){
  const t=data.tasks[i],today=localDay(new Date())
  if(!data.study)return availability()
  if(!confirm('Record '+minutes+' minutes studied today for '+t.title+'? The deadline stays unchanged.'))return
+ logMetric(data,{study:minutes},today)
  t.studied=(t.studied||0)+minutes
  const s=data.study
  s.loggedMinutes=(s.loggedDay===today?s.loggedMinutes:0)+minutes

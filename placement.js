@@ -53,7 +53,7 @@ function placementRow(t){
  const actions={dsa:'Log attempt',mock:'Practice',company:'Prep notes'}
  const attempts=t.attempts||[]
  const label=[t.topic||t.format,t.date||'Unscheduled',t.time,t.minutes?t.minutes+' min':'',attempts.length?attempts.length+' attempts · '+attempts.at(-1).result:''].filter(Boolean).join(' · ')
- return '<div class="line row"><input aria-label="Complete '+esc(t.title)+'" type=checkbox '+(t.done?'checked':'')+' onchange="data.tasks['+t.i+'].done=this.checked;save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+esc(label)+'</small></button>'+(Object.hasOwn(actions,t.kind)?'<button onclick="practice('+t.i+')">'+actions[t.kind]+'</button>':'')+'</div>'
+ return '<div class="line row"><input aria-label="Complete '+esc(t.title)+'" type=checkbox '+(t.done?'checked':'')+' onchange="setCompletion(data,data.tasks['+t.i+'],this.checked);save()"><button class="task '+(t.done?'done':'')+'" onclick="details('+t.i+')">'+esc(t.title)+'<small>'+esc(label)+'</small></button>'+(Object.hasOwn(actions,t.kind)?'<button onclick="practice('+t.i+')">'+actions[t.kind]+'</button>':'')+'</div>'
 }
 function drawHub(){
  const all=hubTasks()
@@ -137,7 +137,8 @@ function practice(i){
  '<p>Only “'+outcomes.at(-1)+'” marks the task complete. Other outcomes keep it open for review.</p><button class=primary>Log session</button>',()=>{
   const result=$('outcome').value
   t.attempts=[...(t.attempts||[]),{date:localDay(new Date()),result,minutes:Number($('spent').value),notes:$('feedback').value}]
-  t.done=result===outcomes.at(-1)
+  logMetric(data,{practice:Number($('spent').value),attempts:1})
+  setCompletion(data,t,result===outcomes.at(-1))
   save()
  })
 }
