@@ -1,5 +1,7 @@
 # CampusSync 2.0
 
+> **Release advisory** Use the guest demo or offline ZIP for judging. Production returned HTTP 503 during repeated cloud saves and account deletion. Keep local backups and avoid personal data until recovery and deletion are verified.
+
 A student planner for the gap between reading a college notice and actually doing the work. Turn a screenshot, PDF or pasted message into a reviewed deadline, keep the source, then plan study time around assignments, exams and placement preparation.
 
 [Try the live demo](https://campussync-wine.vercel.app/) · [Judge walkthrough](SUBMISSION.md) · [Codex evidence pack](EVIDENCE.md) · [Security review](REVIEW.md)

@@ -97,6 +97,7 @@ function handler(store){
    return send(200,{rev:user.rev})
   }catch(error){
    if(error.name==='BlobPreconditionFailedError'||/already exists/i.test(error.message))return send(409)
+   console.error('Cloud operation failed', ['write','read','register','login','logout','delete'].includes(action)?action:'other',String(error.name).replace(/[^a-zA-Z]/g,'').slice(0,48))
    return send(503)
   }
  }

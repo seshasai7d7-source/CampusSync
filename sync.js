@@ -50,7 +50,7 @@ async function syncNow(){
   if(key!==workspace())return
   if(e===409){conflict=id;syncStatus('Resolve changes')}
   else if(e===401&&!localStorage.csExpired){localStorage.csExpired='1';lock()}
-  else syncStatus(e===401?'Sign in again':e===413?'Too large':e===400?'Invalid data':'Offline')
+  else syncStatus(e===401?'Sign in again':e===503?'Cloud unavailable · retrying':e===413?'Too large':e===400?'Invalid data':'Offline')
  }finally{busy=false}
 }
 function accounts(){

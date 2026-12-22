@@ -65,3 +65,5 @@ Phase 7 — Codex, effort unavailable. Added local daily activity totals, weekly
 ## Phase 8 execution record
 
 All 39 Node tests and 14 browser workflows passed locally. The latter included image, scanned PDF and text PDF import, offline sync conflict resolution and disposable-account restore, deletion and rejected login. Run node release-check.cjs separately to verify the production headers and offline shell.
+
+Production verification of 0b55193 passed GitHub Actions, HTTPS headers, offline reload and all nine navigation views. A live synthetic account accepted four writes before repeated HTTP 503 responses. The deletion request also returned 503. Cloud recovery remains unverified.
