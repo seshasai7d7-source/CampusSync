@@ -1,3 +1,28 @@
+# CampusSync 2.0 | Codex evidence pack
+
+This index maps development work to eight lifecycle stages. The middle six labels are descriptive pending confirmation of the workshop terminology. Product phases span multiple stages.
+
+| Stage | Work and evidence |
+| --- | --- |
+| Understand | Student pain point and initial scope in 809a0b4. Missing notices and academic overload were selected together. |
+| Plan | AGENTS.md and 0f31599 establish an offline path and a confirmation boundary before saving deadlines. |
+| Design | 84f73d1 and afbcf05 develop navigation and the shared task dashboard. tasks-check.cjs exercises three widths. |
+| Build | c10304f adds document import, 17d20c5 classifies announcements, cc58dac plans study, 01302e1 tracks placement, 0832245 supports revision and 2d8edf3 exports portfolios. |
+| Test | Run node --test and npm run test:browser. verify.cjs enumerates the browser workflows and fails on unsuccessful scripts. |
+| Review | aac1274 and 057d43b cover security review and recovery. See REVIEW.md and access-check.cjs for release checks. |
+| Ship | 8045f67 establishes Vercel deployment. See SUBMISSION.md for the public site and source. |
+| Automate | f803c0b ties weekly reports and suggestions to activity. GitHub Actions checks dependencies, generated assets, tests and build on push and PR. |
+
+### Model and implementation decisions
+
+The student selected the scope and asked Codex to handle most implementation. The Phase 8 brief combined testing, accessibility, performance, security, release and submission preparation. Codex (GPT-6 based in this session) inspected the startup path, edited the app and used Chrome, axe, Node and Git to check changes. Deterministic tests check outputs such as deadline handling and recovery. Local document processing keeps study content on device during extraction. See the historical entries for prior sessions. Unrecorded model selectors, reasoning efforts, token counts and costs are unknown. No claim of measured model savings.
+
+### Release measurements
+
+Five-load local Chrome file runs measured median DOM readiness of 229 ms before deferring readers.js and 112, 122 and 197 ms in subsequent runs. Individual loads exceeded one second. This measures local startup only. The 11,748,930-byte reader remains bundled and the service worker still caches it for offline use. Initial scans found missing language metadata and calendar label mismatches. After fixes, axe reported zero violations under the selected WCAG A and AA rules across nine views and two dialogs. Manual assistive technology testing remains open.
+
+## Historical development log
+
 # Codex evidence • first iteration
 Understand — Student selected missed notices and academic workload including attendance. No interviews or usage metrics yet.
 Plan — Test whether pasting a notice and confirming a date reduces manual entry. Success means a revised deadline leaves one task with both sources.
@@ -36,3 +61,7 @@ Phase 5 — Codex, effort unavailable. Used the bundled English OCR engine and e
 Phase 6 — Codex, effort unavailable. Built separate recruiter fields and opt-in project inclusion. 35 tests passed. Chrome at 390px and 1440px verified public GitHub import from CampusSync, offline editing, persistence, both HTML downloads and exclusion of private drafts and demo coursework. Headless Chrome generated a PDF from the résumé HTML. A local account backup restored a private project with its inclusion flag off. No portfolio was published.
 
 Phase 7 — Codex, effort unavailable. Added local daily activity totals, weekly downloads, current cross-module insights, rule-based recommendations and opt-in alerts and focus blocks. All 39 unit tests passed. Synthetic offline Chrome at 390px and 1440px verified study and placement tracking, weekly navigation, report download, focus suggestions, calendar-week rollover and alert dismissal. Encrypted recovery preserved a practice counter. Calendar, placement, study assistant and shared task workflows passed. Desktop delivery and real-world behavior remain unmeasured.
+
+## Phase 8 execution record
+
+All 39 Node tests and 14 browser workflows passed locally. The latter included image, scanned PDF and text PDF import, offline sync conflict resolution and disposable-account restore, deletion and rejected login. Run node release-check.cjs separately to verify the production headers and offline shell.

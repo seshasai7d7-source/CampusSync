@@ -1,11 +1,18 @@
-# CampusSync
-Open index.html in a modern browser with local storage enabled. Keep the folder together. For a stable local origin run python -m http.server 8080 --bind 127.0.0.1 and open http://127.0.0.1.
+# CampusSync 2.0
 
-Try Smart Inbox with “Database lab report due 18 December 2026 at 5 PM”. Check the selected replacement, date, time and title before confirming. Click the task to see both sources. Exit demo for a blank personal planner.
+A student planner for the gap between reading a college notice and actually doing the work. Turn a screenshot, PDF or pasted message into a reviewed deadline, keep the source, then plan study time around assignments, exams and placement preparation.
 
-Check suggested dates and times. Check every field. No background alerts or cloud backups. Moving files or clearing browser data can make records unavailable. Avoid sensitive notices on shared devices.
+[Try the live demo](https://campussync-wine.vercel.app/) · [Judge walkthrough](SUBMISSION.md) · [Codex evidence pack](EVIDENCE.md) · [Security review](REVIEW.md)
 
-Run node --test with Node 22+.
+## Run locally
+
+Download and extract the [repository ZIP](https://github.com/seshasai7d7-source/CampusSync/archive/refs/heads/main.zip). Keep the folder together and open index.html in Chrome with local storage enabled. No account or install is needed for the offline planner. Use the hosted site for cloud sync. Export a backup before clearing site data or moving files.
+
+For development use Node 24, run `npm ci` and `npm start`. Run `node --test` for unit tests, `npm run test:browser` with installed Chrome for end-to-end checks and `npm run build` for static assets. Use a clean checkout for distribution.
+
+## Try it
+
+In Smart Inbox paste "Database lab report due 18 January 2028 at 5 PM" or choose a future date. Check the suggested title, time and date before confirming. Review any proposed replacement carefully. Exit demo to start a personal planner.
 
 ## Smart Inbox
 Open Smart Inbox to choose or drop a PNG, JPEG, WebP or PDF, or paste a screenshot in the text area. One announcement per import, 12 MB and 10 PDF pages maximum. PDF.js reads text layers. Pages without embedded text use Tesseract English OCR. Mixed pages with headers may omit scanned content. Check the entire draft before proceeding. Only confirmed text and task fields are retained, not files. Suggestions use local rules for English subjects, categories, dates and times. Numeric dates require an unambiguous day first. Multiple times remain blank.

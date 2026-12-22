@@ -1,3 +1,14 @@
+let readerReady
+function loadReaders(){
+ if(!readerReady)readerReady=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='readers.js'
+  script.onload=resolve
+  script.onerror=()=>{readerReady=null;script.remove();reject(Error('Reader unavailable'))}
+  document.head.append(script)
+ })
+ return readerReady
+}
 function bytes(key){
  return Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0))
 }
@@ -7,6 +18,8 @@ function scriptURL(...keys){
 let pdfEngine
 async function readNotice(file,status,study=false,handwriting=false){
  if(file.size>12*1024*1024)throw Error('Choose a file smaller than 12 MB.')
+ status('Loading offline reader…')
+ await loadReaders()
  let worker,url,job
  async function scan(image){
   if(!worker){

@@ -22,3 +22,10 @@ Give the participant this notice and ask them to save only the lab deadline and 
 Observe without coaching. Check January 12 at 17:00 and no added workshop. Note any hesitation over the existing demo title. Record unaided, assisted or incomplete, approximate time, first obstacle and ease from 1 to 7. Ask what they expected at the first hesitation. Stop after five minutes or on request. Follow up with an optional revised date task and verify both sources remain available.
 
 Automated rehearsal via node pilot-check.cjs passed at 390px with duplicate confirmation explicitly accepted. This is not participant evidence. No participant outcomes were recorded in this report.
+
+
+## CampusSync 2.0 release review
+
+The earlier findings are a historical baseline. Commit 057d43b added encrypted offline account copies, shared cloud authentication limits, recovery and deletion. See vault.js, sync.js and recovery-check.cjs. Use a disposable account for recovery tests. Keep backup passphrases separately. Guest browser storage and downloaded reports or portfolio exports should be treated as private files. Shared devices remain a risk.
+
+The release dependency audit returned zero known advisories at check time. The static build copies an allowlist of assets. The service worker precaches application assets and retires old numbered CampusSync caches. These checks do not establish independent penetration testing, provider retention guarantees or full accessibility compliance.

@@ -120,7 +120,7 @@ function drawPortfolio(){
  $('fromTask').disabled=!data.tasks.some(t=>t.done&&(t.area==='Portfolio'||t.type==='Project'))
  $('showcaseList').innerHTML=p.projects.map((t,i)=>'<div class=row><div class=line><b>'+esc(t.title)+'</b><button onclick="editPortfolio('+i+')">Edit</button></div><p>'+esc(t.contribution)+'</p><small>'+esc(t.skills)+'</small><div class=line><label class=resumeItem><input type=checkbox '+(t.selected?'checked':'')+' onchange="data.portfolio.projects['+i+'].selected=this.checked;save()">Include in exports</label><button onclick="removeProject('+i+')">Remove</button></div></div>').join('')||'<p>Add a project to describe what you built, how you contributed and what changed.</p>'
  const skills=skillCounts(p.projects)
- $('skillList').innerHTML=skills.map(s=>'<div class=row><div class=line><b>'+esc(s.label)+'</b><small>'+s.count+' / '+p.projects.length+' projects</small></div><progress max="'+p.projects.length+'" value="'+s.count+'"></progress></div>').join('')||'<p>List skills on projects to track where you have used them.</p>'
+ $('skillList').innerHTML=skills.map(s=>'<div class=row><div class=line><b>'+esc(s.label)+'</b><small>'+s.count+' / '+p.projects.length+' projects</small></div><progress aria-label="Skill usage" max="'+p.projects.length+'" value="'+s.count+'"></progress></div>').join('')||'<p>List skills on projects to track where you have used them.</p>'
  $('shareCount').textContent=included.length+' of '+p.projects.length+' projects selected. Exports contain your recruiter profile and selected projects, including their skills and links.'
  $('pfHelp').hidden=!!p.bio.name
  $('pfPreview').disabled=$('cvPreview').disabled=!p.bio.name

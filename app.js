@@ -14,7 +14,10 @@ function toggle(){lessonIndex=lessonTab=cardIndex=0;quiz=null;resetFilters();if(
 function load(){data=localPlanner()||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
 function save(){persist();$('box').close();render()}
 function render(){
- document.querySelectorAll('#periods button').forEach(el=>el.classList.toggle('picked',el.textContent===period))
+ document.querySelectorAll('#periods button').forEach(el=>{
+  el.classList.toggle('picked',el.textContent===period)
+  el.setAttribute('aria-pressed',String(el.textContent===period))
+ })
  document.querySelectorAll('.areas button').forEach(el=>el.classList.toggle('picked',el.textContent===$('area').value))
 
  refreshPlanner()
@@ -43,12 +46,12 @@ function render(){
  const late=t.date&&!t.done&&dueAt(t)<new Date()
  const area=taskArea(t)
  const meta=[t.type,t.date?(late?'Overdue · ':'')+fmt(dueAt(t))+' '+t.time:'Unscheduled',t.minutes?remainingMinutes(t)+' min'+(t.studied?' left':''):'',t.priority==='High'?'High priority':''].filter(Boolean)
- return `<div class="line row"><input type=checkbox aria-label="Completed" ${t.done?'checked':''} onchange="setCompletion(data,data.tasks[${t.i}],this.checked);save()"><button class="task ${t.done?'done':''}" onclick="details(${t.i})">${esc(t.title)}<small>${esc(meta.join(' · '))}</small>${t.fit.reason&&(t.audience||scope!=='All')?'<small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small>':''}</button><em class="${esc(area)}">${esc(area)}</em></div>`
+ return `<div class="line row"><input type=checkbox aria-label="Completed: ${esc(t.title)}" ${t.done?'checked':''} onchange="setCompletion(data,data.tasks[${t.i}],this.checked);save()"><button class="task ${t.done?'done':''}" onclick="details(${t.i})">${esc(t.title)}<small>${esc(meta.join(' · '))}</small>${t.fit.reason&&(t.audience||scope!=='All')?'<small class="'+t.fit.status+'">'+t.fit.status+' · '+esc(t.fit.reason)+'</small>':''}</button><em class="${esc(area)}">${esc(area)}</em></div>`
  }).join('')||'<p>No tasks here. Add a notice or change the filter.</p>'
- $('courses').innerHTML=data.classes.map(([name,a,b,target=75],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div><small class=advice>'+target+'% target · '+attendanceAdvice(a,b,target)+'</small></div>').join('')||'<p>Add a course to track classes attended.</p>'
+ $('courses').innerHTML=data.classes.map(([name,a,b,target=75],i)=>'<div class=row><div class=line><b>'+esc(name)+'</b>'+ (b?Math.round(a/b*100)+'%':'—')+'</div><progress aria-label="'+esc(name)+' attendance" max="'+(b||1)+'" value="'+a+'"></progress><div class=line><small>'+a+' / '+b+'</small><button onclick="course('+i+')">Update</button></div><small class=advice>'+target+'% target · '+attendanceAdvice(a,b,target)+'</small></div>').join('')||'<p>Add a course to track classes attended.</p>'
 }
 function modal(title,html,fn){
- $('box').innerHTML='<div class=line><h2>'+title+'</h2><button aria-label="Close" onclick="$(\'box\').close()">×</button></div><form>'+html+'</form>'
+ $('box').innerHTML='<div class=line><h2 id=dialogTitle>'+title+'</h2><button aria-label="Close" onclick="$(\'box\').close()">×</button></div><form>'+html+'</form>'
  $('box').querySelector('form').onsubmit=e=>{e.preventDefault();fn()}
  $('box').showModal()
 }
@@ -86,7 +89,11 @@ function course(i){
 load()
 
 function view(index){
- document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
+ document.querySelectorAll('.links button').forEach((el,i)=>{
+  el.classList.toggle('active',i===index)
+  if(i===index)el.setAttribute('aria-current','page')
+  else el.removeAttribute('aria-current')
+ })
  $('workload').hidden=index!==0
  $('calendar').hidden=index!==3
  $('analyticsPanel').hidden=index!==8
@@ -262,5 +269,5 @@ function drawStudy(){
  }).join('')
  $('studyDay').innerHTML='<div class=line><h2>'+(studyIndex?'':'Today · ')+fmt(new Date(day.date+'T12:00'))+'</h2><small>'+durationLabel(day.free)+' free'+(day.logged?' · '+durationLabel(day.logged)+' logged':'')+'</small></div>'+(day.blocks.map(b=>'<div class="row line"><div><b>'+esc(b.title)+'</b><small>'+b.activity+' · '+b.minutes+' min</small></div>'+(studyIndex===0&&data.study?'<button onclick="logStudy('+b.i+','+b.minutes+')">Log study</button>':'<button onclick="editTask('+b.i+')">Edit task</button>')+'</div>').join('')||'<p>No sessions scheduled for this day.</p>')
  const exams=data.tasks.map((t,i)=>({...t,i})).filter(t=>t.type==='Exam'&&!t.done)
- $('prep').innerHTML='<div class=line><h2>Exam preparation</h2><button onclick="editTask(undefined,true)">＋ Exam</button></div>'+exams.map(t=>'<div class=row><div class=line><b>'+esc(t.title)+'</b><button onclick="editTask('+t.i+')">Edit prep</button></div><small>'+(t.date||'No exam date')+' · '+(t.minutes?(t.studied||0)+' of '+t.minutes+' min studied':'Add a prep estimate')+'</small><progress max="'+(t.minutes||1)+'" value="'+(t.studied||0)+'"></progress></div>').join('')+'<p>Prep moves from concept review to practice and final recall. Mark the exam complete separately after it takes place.</p>'
+ $('prep').innerHTML='<div class=line><h2>Exam preparation</h2><button onclick="editTask(undefined,true)">＋ Exam</button></div>'+exams.map(t=>'<div class=row><div class=line><b>'+esc(t.title)+'</b><button onclick="editTask('+t.i+')">Edit prep</button></div><small>'+(t.date||'No exam date')+' · '+(t.minutes?(t.studied||0)+' of '+t.minutes+' min studied':'Add a prep estimate')+'</small><progress aria-label="'+esc(t.title)+' preparation" max="'+(t.minutes||1)+'" value="'+(t.studied||0)+'"></progress></div>').join('')+'<p>Prep moves from concept review to practice and final recall. Mark the exam complete separately after it takes place.</p>'
 }

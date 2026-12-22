@@ -62,7 +62,7 @@ function drawCalendar(){
  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
   const day=localDay(new Date(y,m,i)),n=data.tasks.filter(t=>t.date===day&&!t.done).length
   const study=sessions.some(d=>d.date===day&&d.blocks.length)
-  html+='<button data-day="'+day+'" onclick="pickDay(this.dataset.day)" class="'+(today===day?'current':'')+'" aria-pressed="'+(day===selectedDay)+'" aria-label="'+day+', '+n+' open'+(study?', study planned':'')+'">'+i+'<span>'+(study?'◆':'')+'●'.repeat(Math.min(3,n))+'</span></button>'
+  html+='<button data-day="'+day+'" onclick="pickDay(this.dataset.day)" class="'+(today===day?'current':'')+'" aria-pressed="'+(day===selectedDay)+'" aria-label="'+i+' '+d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+', '+n+' open'+(study?', study planned':'')+'">'+i+'<span>'+(study?'◆':'')+'●'.repeat(Math.min(3,n))+'</span></button>'
  }
  $('days').innerHTML=html
  $('agenda').innerHTML=data.tasks.map((t,i)=>({...t,i})).filter(t=>t.date===selectedDay).sort((a,b)=>dueAt(a)-dueAt(b)).map(t=>'<button onclick="details('+t.i+')">'+(t.done?'✓ Completed':t.time||'End of day')+' · '+esc(t.title)+'</button>').join('')||'<p>No deadlines on this date.</p>'

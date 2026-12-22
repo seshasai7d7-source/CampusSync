@@ -14,3 +14,4 @@ jobs:
       - run: node --check app.js && node --test
 
 
+      - run: npm run build
