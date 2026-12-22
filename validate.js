@@ -24,6 +24,14 @@ function checked(p){
   if(typeof t.audience!=='undefined'&&typeof t.audience!=='string')throw 400
  }
  for(const [name,a,b,target=75] of p.classes)if(!Number.isInteger(target)||target<1||target>100||typeof name!=='string'||!Number.isInteger(a)||!Number.isInteger(b))throw 400
+ if(p.portfolio!==undefined){
+  const pf=p.portfolio
+  if(!pf||!pf.bio||typeof pf.bio!=='object'||Array.isArray(pf.bio)||!Array.isArray(pf.projects))throw 400
+  if(Object.values(pf.bio).some(s=>typeof s!=='string'||s.length>2000))throw 400
+  for(const project of pf.projects){
+   if(typeof project?.selected!=='boolean'||!['title','contribution','skills','repo','demo','outcome','problem'].every(k=>typeof project[k]==='string'&&project[k].length<=2000))throw 400
+  }
+ }
  if(p.lessons!==undefined){
   if(!Array.isArray(p.lessons))throw 400
   for(const doc of p.lessons){

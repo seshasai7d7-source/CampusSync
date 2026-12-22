@@ -81,3 +81,8 @@ Open Study Assistant and try the sample lecture or Add notes. Paste lecture text
 Summaries select original sentences using word frequency and definition cues. Ask notes ranks matching excerpts in the current lecture. Check the cited page. These offline tools do not generate explanations or use an external language model. Write manual cards or practice generated fill-in cards. Quiz scores and self-ratings update suggested dates. Missed items return tomorrow, successful items after 2, 4, 7, 14 or 30 days. Schedule review lets you confirm a date and effort before adding a Study task. Removing a lecture retains excerpts in existing tasks.
 
 Run node learn-check.cjs for the offline synthetic workflow.
+
+## Portfolio Builder
+Open Portfolio Builder and choose Edit profile. This is a separate recruiter profile. Signed-in drafts sync to the account, while guests save locally. Use only information you intend to share. Add projects by hand, copy the title of a completed Project or Portfolio task, or import a public GitHub repository by URL or owner/name. GitHub import requires internet access and requests public metadata without credentials. Review the imported details. Enter your contribution and verify the claims before saving.
+
+Include in exports is off by default. The tracker counts distinct projects per skill across drafts. Only selected work contributes to exported skills. Preview the recruiter portfolio or résumé, download standalone HTML or choose Print / Save PDF. Sharing downloaded files is manual. Later edits or deletions do not change copies already shared. Run node portfolio-check.cjs for the local browser test.

@@ -27,8 +27,8 @@ Use one planner for academic, study, placement and portfolio work. Each module s
 
 ## D · Project portfolio
 
-- [ ] D1 — Turn a completed project into a private portfolio draft with problem, contribution, skills, evidence links and outcome. Require the student to supply or verify every claim.
-- [ ] D2 — Preview and export selected projects as a recruiter-facing page. Exclude grades, notices, attendance and private notes. Do not publish automatically.
+- [x] D1 — Turn a completed project into a private portfolio draft with problem, contribution, skills, evidence links and outcome. Require the student to supply or verify every claim.
+- [x] D2 — Preview and export selected projects as a recruiter-facing page. Exclude grades, notices, attendance and private notes. Do not publish automatically.
 
 ## E · Lecture and document study
 
