@@ -10,7 +10,7 @@ function sample(){
  }),classes:[['Algorithms',18,20],['Databases',14,18],['Computer Networks',16,19]]}
 }
 let demoMode=!!account||localStorage.csMode!=='personal',data
-function toggle(){resetFilters();if(account&&!vaultKey)return accounts();demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
+function toggle(){lessonIndex=lessonTab=cardIndex=0;quiz=null;resetFilters();if(account&&!vaultKey)return accounts();demoMode=!demoMode;localStorage.csMode=demoMode?'demo':'personal';load()}
 function load(){data=localPlanner()||(demoMode?sample():{tasks:[],classes:[]});$('scope').value=data.profile?'Relevant':'All';render()}
 function save(){persist();$('box').close();render()}
 function render(){
@@ -19,6 +19,7 @@ function render(){
 
  refreshPlanner()
  if(!$('placementHub').hidden)drawHub()
+ if(!$('learn').hidden)drawLesson()
  if(!$('studyPanel').hidden)drawStudy()
  $('demo').textContent=demoMode?'Exit demo':'Try demo'
  $('statusText').textContent=(demoMode?'Demo workspace · Sample records · Exit demo to start your planner':account?'Account planner':'Personal planner')+(!demoMode&&account?' · Offline copy on this device':' · Saved only in this browser')
@@ -51,7 +52,16 @@ function modal(title,html,fn){
 function details(i){
  let t=data.tasks[i]
  modal('Task details',(t.link&&/^https?:\/\//i.test(t.link)?'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(t.link)+'">Open source ↗</a></p>':'')+[t,...t.history].map(v=>'<article>'+esc(v.title)+' · '+esc(taskArea(v))+' · '+(v.date||'Unscheduled')+' '+v.time+'\n'+esc([v.priority,v.audience,v.source].filter(Boolean).join('\n'))+'</article>').join('')+'<button class=primary>Edit task</button> <button type=button id=revise>Revise notice</button> <button type=button id=remove>Delete</button>',()=>editTask(i))
- $('revise').onclick=()=>notice(i)
+ if(t.reviewId){
+  const docIndex=data.lessons?.findIndex(doc=>doc.id===t.lectureId)??-1
+  if(docIndex>=0&&data.lessons[docIndex].pages[t.lecturePage-1]!==undefined){
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent='Open lecture page'
+   button.onclick=()=>{$('box').close();view(6);chooseLesson(docIndex);sourcePage(t.lecturePage)}
+   $('revise').replaceWith(button)
+  }else $('revise').hidden=true
+ }else $('revise').onclick=()=>notice(i)
  $('remove').onclick=()=>{if(confirm('Delete task and history?')){data.tasks.splice(i,1);save()}}
 }
 function notice(i){
@@ -76,6 +86,8 @@ function view(index){
  document.querySelectorAll('.links button').forEach((el,i)=>el.classList.toggle('active',i===index))
  $('workload').hidden=index!==0
  $('calendar').hidden=index!==3
+ $('learn').hidden=index!==6
+ if(index===6)drawLesson()
  $('placementHub').hidden=index!==5
  if(index===5)drawHub()
  $('studyPanel').hidden=index!==4
@@ -85,7 +97,7 @@ function view(index){
  document.querySelector('.grid').classList.toggle('single',index!==0)
  document.querySelector('.grid>section').hidden=index===2
  document.querySelector('aside').hidden=index===1
- $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan','Placement Hub'][index]
+ $('heading').textContent=['Your overview','My tasks','My attendance','Academic calendar','Study plan','Placement Hub','Study Assistant'][index]
 }
 view(0)
 function reviewQueue(source,items,index,revision){

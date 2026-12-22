@@ -74,3 +74,10 @@ Review daily suggestions on the calendar. Log study records a full suggested blo
 Choose Placement Hub, then Plan roadmap. Select a role, starting DSA level, target date and weekly hours. Review and select milestones before confirming. Existing placement tasks with dates and estimates consume weekly capacity. A partial final week is prorated. Tasks that cannot fit as whole milestones stay undated. Reapplying a plan skips existing generated milestones and preserves edits. Edit individual task titles or deadlines from the hub.
 
 Use Problem to log attempts and revisit topics, Company for job-specific notes and local practice prompts, and Interview for self-guided technical, behavioural or project sessions. Enter your own job requirements. Suggestions are practice material, not verified employer hiring policies. The résumé checklist is a self-assessment. Run node placement-check.cjs for synthetic offline mobile and desktop checks.
+
+## Study Assistant
+Open Study Assistant and try the sample lecture or Add notes. Paste lecture text or import an image or PDF (12 MB, 60 pages maximum). Select handwriting mode before choosing a file to force English OCR. Review page text carefully, especially handwriting, mathematical notation and diagrams. Correct errors before saving. Files stay on the device. Saved text and progress follow the planner's storage and sync settings. Lecture imports reserve space below the account sync limit.
+
+Summaries select original sentences using word frequency and definition cues. Ask notes ranks matching excerpts in the current lecture. Check the cited page. These offline tools do not generate explanations or use an external language model. Write manual cards or practice generated fill-in cards. Quiz scores and self-ratings update suggested dates. Missed items return tomorrow, successful items after 2, 4, 7, 14 or 30 days. Schedule review lets you confirm a date and effort before adding a Study task. Removing a lecture retains excerpts in existing tasks.
+
+Run node learn-check.cjs for the offline synthetic workflow.

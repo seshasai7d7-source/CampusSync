@@ -11,6 +11,7 @@ function checked(p){
    if(v.date===''&&v.time!=='')throw 400
    if(v.date!==''&&!/^\d{4}-\d\d-\d\d$/.test(v.date)||! /^(?:\d\d:\d\d)?$/.test(v.time)||typeof v.source!=='string')throw 400
   }
+  if(t.lecturePage!==undefined&&(!Number.isInteger(t.lecturePage)||t.lecturePage<1||t.lecturePage>60))throw 400
   if(t.kind!==undefined&&!['dsa','mock','company','core','project','resume'].includes(t.kind))throw 400
   if(t.format!==undefined&&!['Technical','Behavioural','Project review'].includes(t.format))throw 400
   if(t.topic!==undefined&&typeof t.topic!=='string')throw 400
@@ -23,6 +24,15 @@ function checked(p){
   if(typeof t.audience!=='undefined'&&typeof t.audience!=='string')throw 400
  }
  for(const [name,a,b,target=75] of p.classes)if(!Number.isInteger(target)||target<1||target>100||typeof name!=='string'||!Number.isInteger(a)||!Number.isInteger(b))throw 400
+ if(p.lessons!==undefined){
+  if(!Array.isArray(p.lessons))throw 400
+  for(const doc of p.lessons){
+   if(typeof doc?.title!=='string'||typeof doc.id!=='string'||!Array.isArray(doc.pages)||!doc.pages.length||doc.pages.length>60||doc.pages.some(s=>typeof s!=='string')||!Array.isArray(doc.cards))throw 400
+   for(const card of doc.cards){
+    if(typeof card?.question!=='string'||typeof card.answer!=='string'||typeof card.due!=='string'||!Number.isInteger(card.page)||card.page<1||card.page>doc.pages.length||!Number.isInteger(card.level)||card.level<0||card.level>5)throw 400
+   }
+  }
+ }
  if(p.placement!==undefined){
   const plan=p.placement
   if(!plan||typeof plan!=='object'||Array.isArray(plan))throw 400

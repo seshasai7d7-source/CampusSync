@@ -5,7 +5,7 @@ function scriptURL(...keys){
  return URL.createObjectURL(new Blob(keys.flatMap(k=>[bytes(k),'\n;\n']),{type:'text/javascript'}))
 }
 let pdfEngine
-async function readNotice(file,status){
+async function readNotice(file,status,study=false,handwriting=false){
  if(file.size>12*1024*1024)throw Error('Choose a file smaller than 12 MB.')
  let worker,url,job
  async function scan(image){
@@ -17,7 +17,19 @@ async function readNotice(file,status){
     workerPath:url,workerBlobURL:false,cacheMethod:'none',errorHandler:console.warn
    })
   }
-  return (await worker.recognize(image)).data.text.trim()
+  if(handwriting){
+   const ctx=image.getContext('2d')
+   const pixels=ctx.getImageData(0,0,image.width,image.height)
+   for(let i=0;i<pixels.data.length;i+=4){
+    const gray=(pixels.data[i]+pixels.data[i+1]+pixels.data[i+2])/3
+    pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=(gray-150)*1.6+150
+   }
+   ctx.putImageData(pixels,0,0)
+   await worker.setParameters({tessedit_pageseg_mode:'6'})
+  }
+  const result=(await worker.recognize(image)).data
+  if(study&&result.confidence<65)status('Low confidence. Check the transcript carefully.')
+  return result.text.trim()
  }
  try{
   if(file.type.startsWith('image/')){
@@ -32,7 +44,8 @@ async function readNotice(file,status){
     ctx.fillStyle='white'
     ctx.fillRect(0,0,canvas.width,canvas.height)
     ctx.drawImage(bitmap,0,0)
-    return await scan(canvas)
+    const text=await scan(canvas)
+    return study?[text]:text
    }finally{bitmap.close()}
   }
   if(file.type!=='application/pdf')throw Error('Choose a PDF, PNG or JPEG.')
@@ -43,13 +56,14 @@ async function readNotice(file,status){
   }
   job=pdfEngine.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true})
   const doc=await job.promise
-  if(doc.numPages>10)throw Error('Choose a PDF with up to 10 pages.')
+  const limit=study?60:10
+  if(doc.numPages>limit)throw Error('Choose a PDF with up to '+limit+' pages.')
   const pages=[]
   for(let n=1;n<=doc.numPages;n++){
    status('Reading page '+n+' of '+doc.numPages+'…')
    const page=await doc.getPage(n)
    let text=(await page.getTextContent()).items.map(t=>(t.str||'')+(t.hasEOL?'\n':' ')).join('').trim()
-   if(!text){
+   if(!text||handwriting){
     const size=page.getViewport({scale:1})
     const viewport=page.getViewport({scale:Math.min(3,2400/Math.max(size.width,size.height))})
     const canvas=document.createElement('canvas')
@@ -61,6 +75,7 @@ async function readNotice(file,status){
    pages.push(text)
    page.cleanup()
   }
+  if(study)return pages
   return pages.join('\n\n').trim()
  }finally{
   await worker?.terminate()

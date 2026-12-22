@@ -164,9 +164,31 @@ nav #demo{font-size:11px;padding:6px}
 dialog h3,dialog li{overflow-wrap:anywhere}
 @media(max-width:959px){.links{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.links button{justify-content:center}.hubGrid{display:block}}
 @media(max-width:650px){#hubStats{grid-template-columns:1fr 1fr;gap:8px}#hubStats div{padding:12px}#hubStats small{font-size:12px}.hubGrid section{padding:14px}}
+
+#learn .line{flex-wrap:wrap}
+#learn select{max-width:100%;min-width:0}
+#learn article, #learn p,.flash{overflow-wrap:anywhere;white-space:pre-wrap}
+#learn article{border-radius:10px;line-height:1.6}
+#learn article button{display:block;margin-top:8px;color:#5536b8}
+#learn form{display:flex;gap:8px;margin:20px 0}
+#learn form input{flex:1;min-width:0}
+#learn .flash{background:#f3f0ff;border-radius:18px;padding:28px 20px;margin:16px 0;text-align:center;font-size:19px}
+#learn .flash p{color:#483278;font-size:16px}
+#learn .flash button{margin:8px}
+#learn .picker{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+#learn .picker button[aria-pressed=true]{background:#5341bd;color:white}
+#learn .entry{margin:22px 0 8px}
+#learn .welcome{padding:22px;background:#f3f0ff;border-radius:16px;margin-top:20px}
+#learn .welcome button{margin-top:6px}
+#transcript{height:225px;line-height:1.45}
+#learn .choice{display:block;text-align:left;width:100%;margin:9px 0}
+#learn .good{background:#def7ef;color:#116654}
+#learn .miss{background:#fff0df;color:#883f1d}
+@media(max-width:959px){nav .links{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:540px){nav .links{grid-template-columns:repeat(3,1fr)}#learnLink{grid-column:span 3}}
 </style>
 <header><nav><strong class=brand><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6344da"/><path d="M5 15L18 9 31 15 18 21Z M10 20V24Q18 30 26 24V20L18 24Z" fill="white"/></svg>CampusSync</strong>
-<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button><button onclick="view(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study plan</button><button id=hubLink onclick="view(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M12 10v5"/></svg>Placement Hub</button></div>
+<div class=links><button onclick="view(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button onclick="view(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H3V9 M3 4l3 3 5-5 M8 13h8 M8 16h5"/></svg>My tasks</button><button onclick="view(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h3v9z M11 20V4h3v16z M18 20v-6h3v6z"/></svg>Attendance</button><button onclick="view(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3"/></svg>Calendar</button><button onclick="view(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study plan</button><button id=hubLink onclick="view(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M12 10v5"/></svg>Placement Hub</button><button id=learnLink onclick="view(6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L15 10L22 12L15 15L12 22L9 15L2 12L9 10Z"/></svg>Study Assistant</button></div>
 <button class=primary onclick="view(1);resetFilters(true);notice()">＋ Smart Inbox</button>
 <div class=areas><small>WORKSPACES</small><button onclick="showArea(this.textContent)"><i></i>Academic</button><button onclick="showArea(this.textContent)"><i></i>Placement</button><button onclick="showArea(this.textContent)"><i></i>Study</button><button onclick="showArea(this.textContent)"><i></i>Portfolio</button><button onclick="showArea(this.textContent)"><i></i>Personal</button></div>
 <button id=demo onclick="toggle()">Exit demo</button></nav></header>
@@ -207,6 +229,10 @@ dialog h3,dialog li{overflow-wrap:anywhere}
 
 <div id=alerts role=status hidden></div>
 
+<section hidden id=learn>
+ <div class=line><h2>Study library</h2><button id=importLesson class=primary onclick="importLesson()">＋ Add notes</button></div>
+ <div id=lessonBody></div>
+</section>
 <div hidden id=placementHub>
 <div id=hubStats></div>
 <div class=hubGrid>
@@ -241,4 +267,4 @@ dialog h3,dialog li{overflow-wrap:anywhere}
 <aside><section><div class=line><h2>Attendance</h2><button onclick="course()">＋ Course</button></div><div id=courses></div></section><section id=workload><h2>Open workload</h2><div id=allocation></div></section></aside></div>
 <footer><small id=statusText></small></footer></main>
 <dialog id=box></dialog>
-<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=placement.js></script><script src=app.js></script><script>startSync()</script>
+<script src=readers.js></script><script src=inbox.js></script><script src=core.js></script><script src=calendar.js></script><script src=validate.js></script><script src=vault.js></script><script src=sync.js></script><script src=learn.js></script><script src=placement.js></script><script src=app.js></script><script>startSync()</script>

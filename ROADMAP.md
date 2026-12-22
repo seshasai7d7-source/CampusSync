@@ -32,9 +32,9 @@ Use one planner for academic, study, placement and portfolio work. Each module s
 
 ## E · Lecture and document study
 
-- [ ] E1 — Reuse PDF and screenshot import for study material. Add page references, editable transcripts and a correction step for handwriting. Test lengthy documents separately from the current ten-page notice workflow.
-- [ ] E2 — Generate a study outline and practice questions with links to supporting pages. Flag unreadable content. Keep manual study cards available offline.
-- [ ] E3 — Turn selected questions into revision tasks. A student should be able to reopen the relevant source passage from a task.
+- [x] E1 — Reuse PDF and screenshot import for study material. Add page references, editable transcripts and a correction step for handwriting. Test lengthy documents separately from the current ten-page notice workflow.
+- [x] E2 — Generate a study outline and practice questions with links to supporting pages. Flag unreadable content. Keep manual study cards available offline.
+- [x] E3 — Turn selected questions into revision tasks. A student should be able to reopen the relevant source passage from a task.
 
 ## F · Student-selected problem
 
