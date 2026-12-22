@@ -52,9 +52,12 @@ function handler(store){
     }
    }
    const path='accounts/'+(auth?digest(name):session[1])+'.json'
+   stage='fetch'
    const record=await store.get(path,{access:'private',useCache:false})
+   stage='decode'
    const user=record?await new Response(record.stream).json():null
    async function save(value){
+    stage='save'
     await store.put(path,JSON.stringify(value),{access:'private',addRandomSuffix:false,contentType:'application/json',
      ...(record?{allowOverwrite:true,ifMatch:record.blob.etag}:{allowOverwrite:false})})
    }
@@ -82,6 +85,7 @@ function handler(store){
     if(body.confirm!=='DELETE'||typeof body.password!=='string'||body.password.length>128)return send(400)
     const hash=await derive(body.password,user.salt,64,{N:32768,r:8,p:3,maxmem:67108864})
     if(!timingSafeEqual(Buffer.from(user.hash,'hex'),hash))return send(403)
+    stage='delete'
     await store.del(record.blob.url,{ifMatch:record.blob.etag})
     cookie('')
     return send(200)
@@ -97,7 +101,11 @@ function handler(store){
    return send(200,{rev:user.rev})
   }catch(error){
    if(error.name==='BlobPreconditionFailedError'||/already exists/i.test(error.message))return send(409)
-   console.error('Cloud operation failed', ['write','read','register','login','logout','delete'].includes(action)?action:'other',String(error.name).replace(/[^a-zA-Z]/g,'').slice(0,48))
+   console.error('Cloud operation failed', ['write','read','register','login','logout','delete'].includes(action)?action:'other',stage, ...[error,error.cause].filter(Boolean).map(e=>({
+    type:e.constructor.name,code:/^[A-Z_0-9]{1,40}$/.test(e.code)?e.code:undefined,
+    frame:e.stack?.match(/(?:node:|@vercel\/blob\/dist\/|action\]\.js:)[a-zA-Z0-9_.:/-]+/)?.[0],
+    category:['incorrect header','decompress','terminated','unexpected end','rate limit','etag','stream','fetch failed','timeout','encoding'].find(k=>e.message?.toLowerCase().includes(k))
+   })))
    return send(503)
   }
  }
