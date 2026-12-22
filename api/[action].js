@@ -3,13 +3,18 @@ const derive=require('node:util').promisify(scrypt)
 const checked=require('../validate.js')
 const random=()=>randomBytes(32).toString('hex')
 const digest=s=>createHash('sha256').update(s).digest('hex')
+// Ask for the original representation so conditional mutations use the stored ETag.
+const readOptions=()=>({access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}})
+function conflict(e){
+ return e.name==='BlobPreconditionFailedError'||e.constructor?.name==='BlobPreconditionFailedError'||/already exists/i.test(e.message)
+}
 // Fixed set of private buckets. CAS prevents concurrent instances losing increments.
 async function allow(store,ip,now=Date.now()){
  const hash=digest(ip)
  const key='limits/'+hash.slice(0,2)+'.json'
  const minute=Math.floor(now/60000)
  for(let retry=0;retry<4;retry++){
-  const record=await store.get(key,{access:'private',useCache:false})
+  const record=await store.get(key,readOptions())
   let bucket=record?await new Response(record.stream).json():null
   if(bucket?.minute!==minute)bucket={minute,counts:{}}
   if((bucket.counts[hash]||0)>=12)return false
@@ -19,7 +24,7 @@ async function allow(store,ip,now=Date.now()){
     ...(record?{allowOverwrite:true,ifMatch:record.blob.etag}:{allowOverwrite:false})})
    return true
   }catch(e){
-   if(e.name!=='BlobPreconditionFailedError'&&!/already exists/i.test(e.message))throw e
+   if(!conflict(e))throw e
   }
  }
  return false
@@ -53,7 +58,7 @@ function handler(store){
    }
    const path='accounts/'+(auth?digest(name):session[1])+'.json'
    stage='fetch'
-   const record=await store.get(path,{access:'private',useCache:false})
+   const record=await store.get(path,readOptions())
    stage='decode'
    const user=record?await new Response(record.stream).json():null
    async function save(value){
@@ -100,7 +105,7 @@ function handler(store){
    await save(user)
    return send(200,{rev:user.rev})
   }catch(error){
-   if(error.name==='BlobPreconditionFailedError'||/already exists/i.test(error.message))return send(409)
+   if(conflict(error))return send(409)
    console.error('Cloud operation failed', ['write','read','register','login','logout','delete'].includes(action)?action:'other',stage, ...[error,error.cause].filter(Boolean).map(e=>({
     type:e.constructor.name,code:/^[A-Z_0-9]{1,40}$/.test(e.code)?e.code:undefined,
     frame:e.stack?.match(/(?:node:|@vercel\/blob\/dist\/|action\]\.js:)[a-zA-Z0-9_.:/-]+/)?.[0],
