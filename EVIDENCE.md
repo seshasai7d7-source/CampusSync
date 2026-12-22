@@ -1,29 +1,50 @@
 # CampusSync 2.0 | Codex evidence pack
 
+[Live demo](https://campussync-wine.vercel.app/) · [Release checks](https://github.com/seshasai7d7-source/CampusSync/actions/runs/51027079744) · [Student test](USABILITY.md) · [Submission](SUBMISSION.md)
+
+**Verified release** [a5fcb0e](https://github.com/seshasai7d7-source/CampusSync/commit/a5fcb0e) passed GitHub Actions, production offline reload and the two-session recovery test. The local release review covered 39 Node tests and 14 browser workflows. Historical entries below describe earlier builds.
+
 This index maps development work to eight lifecycle stages. The middle six labels are descriptive pending confirmation of the workshop terminology. Product phases span multiple stages.
 
 | Stage | Work and evidence |
 | --- | --- |
-| Understand | Student pain point and initial scope in 809a0b4. Missing notices and academic overload were selected together. |
-| Plan | AGENTS.md and 0f31599 establish an offline path and a confirmation boundary before saving deadlines. |
-| Design | 84f73d1 and afbcf05 develop navigation and the shared task dashboard. tasks-check.cjs exercises three widths. |
-| Build | c10304f adds document import, 17d20c5 classifies announcements, cc58dac plans study, 01302e1 tracks placement, 0832245 supports revision and 2d8edf3 exports portfolios. |
+| Understand | Student pain point and initial scope in [809a0b4](https://github.com/seshasai7d7-source/CampusSync/commit/809a0b4). Missing notices and academic overload were selected together. |
+| Plan | AGENTS.md and [0f31599](https://github.com/seshasai7d7-source/CampusSync/commit/0f31599) establish an offline path and a confirmation boundary before saving deadlines. |
+| Design | [84f73d1](https://github.com/seshasai7d7-source/CampusSync/commit/84f73d1) and [afbcf05](https://github.com/seshasai7d7-source/CampusSync/commit/afbcf05) develop navigation and the shared task dashboard. tasks-check.cjs exercises three widths. |
+| Build | [c10304f](https://github.com/seshasai7d7-source/CampusSync/commit/c10304f) adds document import, [17d20c5](https://github.com/seshasai7d7-source/CampusSync/commit/17d20c5) classifies announcements, [cc58dac](https://github.com/seshasai7d7-source/CampusSync/commit/cc58dac) plans study, [01302e1](https://github.com/seshasai7d7-source/CampusSync/commit/01302e1) tracks placement, [0832245](https://github.com/seshasai7d7-source/CampusSync/commit/0832245) supports revision and [2d8edf3](https://github.com/seshasai7d7-source/CampusSync/commit/2d8edf3) exports portfolios. |
 | Test | Run node --test and npm run test:browser. verify.cjs enumerates the browser workflows and fails on unsuccessful scripts. |
-| Review | aac1274 and 057d43b cover security review and recovery. See REVIEW.md and access-check.cjs for release checks. |
-| Ship | 8045f67 establishes Vercel deployment. See SUBMISSION.md for the public site and source. |
-| Automate | f803c0b ties weekly reports and suggestions to activity. GitHub Actions checks dependencies, generated assets, tests and build on push and PR. |
+| Review | [aac1274](https://github.com/seshasai7d7-source/CampusSync/commit/aac1274) and [057d43b](https://github.com/seshasai7d7-source/CampusSync/commit/057d43b) cover security review and recovery. See REVIEW.md and access-check.cjs for release checks. |
+| Ship | [8045f67](https://github.com/seshasai7d7-source/CampusSync/commit/8045f67) establishes Vercel deployment. See SUBMISSION.md for the public site and source. |
+| Automate | [f803c0b](https://github.com/seshasai7d7-source/CampusSync/commit/f803c0b) ties weekly reports and suggestions to activity. GitHub Actions checks dependencies, generated assets, tests and build on push and PR. |
 
 ### Model and implementation decisions
 
 The student selected the scope and asked Codex to handle most implementation. The Phase 8 brief combined testing, accessibility, performance, security, release and submission preparation. Codex (GPT-6 based in this session) inspected the startup path, edited the app and used Chrome, axe, Node and Git to check changes. Deterministic tests check outputs such as deadline handling and recovery. Local document processing keeps study content on device during extraction. See the historical entries for prior sessions. Unrecorded model selectors, reasoning efforts, token counts and costs are unknown. No claim of measured model savings.
 
+### Student validation
+
+The [mixed-notice pilot](USABILITY.md) tested whether a student could save one required deadline and find it in Calendar. One student project owner reported completion and rated ease 4/5. Only the automated check verified the date, time and exclusion of the optional workshop. This single self-report cannot establish accuracy or usability for other students.
+
 ### Release measurements
 
 Five-load local Chrome file runs measured median DOM readiness of 229 ms before deferring readers.js and 112, 122 and 197 ms in subsequent runs. Individual loads exceeded one second. This measures local startup only. The 11,748,930-byte reader remains bundled and the service worker still caches it for offline use. Initial scans found missing language metadata and calendar label mismatches. After fixes, axe reported zero violations under the selected WCAG A and AA rules across nine views and two dialogs. Manual assistive technology testing remains open.
 
+## Where Codex changed the outcome
+
+| Student request | Codex work | How to check it |
+| --- | --- | --- |
+| Combine missed announcements and workload management | Linked each reviewed notice to a task and preserved earlier sources after a deadline changed. | [Revision workflow](review.cjs) and [task engine](core.js) |
+| Support screenshots and PDFs offline | Bundled PDF and OCR readers, fixed initialization and moved loading to first import. | [Three import fixtures](smoke.cjs) and [reader loading](inbox.js) |
+| Improve accessibility and performance | Used Chrome timings and axe findings to revise document language, calendar labels and navigation. | [Reproducible scan](access-check.cjs) and [changes](https://github.com/seshasai7d7-source/CampusSync/commit/0b55193) |
+| Fix production saves without losing edits | Reproduced the fifth-save failure, narrowed it to conditional storage updates and retained version checks. Verified restore on another session and denied access after deletion. | [Diagnostics](https://github.com/seshasai7d7-source/CampusSync/commit/31b88c7), [fix](https://github.com/seshasai7d7-source/CampusSync/commit/00426a6), [regression test](cloud.test.js) and [recovery flow](recovery-check.cjs) |
+
+### Division of work
+
+The student chose the problems, feature sequence and release goals. Codex handled most implementation and verification. Local parsing, OCR and the priority classifier run in the app independently of Codex. The student must confirm proposed deadlines and choose which planner to keep during a sync conflict. The repository records code and checks. It cannot establish historical reasoning-effort settings.
+
 ## Historical development log
 
-# Codex evidence • first iteration
+### First iteration
 Understand — Student selected missed notices and academic workload including attendance. No interviews or usage metrics yet.
 Plan — Test whether pasting a notice and confirming a date reduces manual entry. Success means a revised deadline leaves one task with both sources.
 Design — Local browser storage and deterministic parsing allow private, offline trials without accounts. Ambiguous dates need human review.

@@ -9,6 +9,12 @@ CampusSync turns scattered college notices into a weekly plan students can verif
 
 A lab deadline arrives as a screenshot. A revised notice lands in a PDF. An exam and a placement interview compete for the same evening. CampusSync keeps the original evidence alongside confirmed tasks, filters announcements against a student profile and helps allocate study time. The same planner connects academic work with practice, revision, portfolio building and a weekly review.
 
+## What makes the workflow useful
+
+A revised deadline can replace the existing task while keeping both notices. A student can check what changed without searching the original chat. The planner works offline and lets students choose how to resolve conflicting edits when reconnecting.
+
+[Download the tested release](https://github.com/seshasai7d7-source/CampusSync/archive/a5fcb0e3dafe5c44563ec18e88f61acde0fa4f76.zip) · [Student test](USABILITY.md) · [Automated checks](https://github.com/seshasai7d7-source/CampusSync/actions/runs/51027079744)
+
 ## 90-second demo
 
 Use the demo planner and fictional data throughout.
@@ -24,6 +30,6 @@ Use the demo planner and fictional data throughout.
 
 ## Scope and validation
 
-Built as a solo student project with Codex implementation assistance. Automated tests use synthetic examples. Real-student usability outcomes have not been recorded. Extraction can be wrong, especially for handwriting. Confirm each suggestion. In-app reminders require the app to be open. Cloud sync needs connectivity. For offline use, extract the complete repository ZIP and open index.html.
+Built as a solo student project with Codex implementation assistance. Automated tests use synthetic examples. In a [student project-owner pilot](USABILITY.md), one participant reported completing the task and rated ease of use 4/5. The exact calendar outcome was verified only in the automated rehearsal. Independent testing remains open. Extraction can be wrong, especially for handwriting. Confirm each suggestion. In-app reminders require the app to be open. Cloud sync needs connectivity. For offline use, extract the complete repository ZIP and open index.html.
 
 See [release checks](EVIDENCE.md) and [security review](REVIEW.md).
